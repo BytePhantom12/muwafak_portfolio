@@ -9,9 +9,9 @@ import { getDownloadUrl } from '../services/api';
 
 const navLinks = [
   { label: 'Home', to: 'home' },
+  { label: 'Projects', to: 'projects' },
   { label: 'About', to: 'about' },
   { label: 'Skills', to: 'skills' },
-  { label: 'Projects', to: 'projects' },
   { label: 'Experience', to: 'journey' },
   { label: 'Contact', to: 'contact' },
 ];
@@ -67,8 +67,8 @@ export default function Navbar() {
               transition={{ delay: 0.2 }}
               className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden lg:flex-none"
             >
-              <div className="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-[#2563EB] to-[#E2E8F0] flex items-center justify-center shadow-[0_0_15px_rgba(37, 99, 235,0.25)]">
-                <span className="text-white font-bold text-sm font-display">{firstName.charAt(0)}</span>
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-[#36454F] to-[#242E35] flex items-center justify-center shadow-[0_0_15px_rgba(54, 69, 79,0.25)]">
+                <span className="text-[#C9A227] font-bold text-sm font-display">{firstName.charAt(0)}</span>
               </div>
               <span className="truncate text-[#0F172A] font-display font-extrabold text-lg sm:text-xl lg:text-2xl">
                 <span className="font-extrabold text-[#0F172A]">{firstName}</span>
@@ -109,7 +109,7 @@ export default function Navbar() {
             >
               <RouterLink
                 to="/admin"
-                className="p-2.5 rounded-xl glass-card text-[#64748B] hover:text-[#2563EB] hover:border-[#2563EB]/30 hover:shadow-[0_0_15px_rgba(37, 99, 235,0.1)] transition-all duration-300"
+                className="p-2.5 rounded-xl glass-card text-[#64748B] hover:text-[#36454F] hover:border-[#36454F]/30 hover:shadow-[0_0_15px_rgba(54, 69, 79,0.1)] transition-all duration-300"
                 title="Admin Panel"
               >
                 <HiCog6Tooth className="w-4 h-4" />

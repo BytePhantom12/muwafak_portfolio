@@ -116,8 +116,8 @@ export default function FileUpload({
       <div
         className={`relative min-h-36 border-2 border-dashed rounded-xl p-4 sm:p-6 transition-all duration-200 ${
           dragActive 
-            ? 'border-[#2563EB] bg-[#2563EB]/5'
-            : 'border-[#E2E8F0] bg-[#FFFFFF]/40 hover:border-[#2563EB]/50'
+            ? 'border-[#36454F] bg-[#36454F]/5'
+            : 'border-[#E2E8F0] bg-[#FFFFFF]/40 hover:border-[#36454F]/50'
         }`}
         onDragEnter={handleDrag}
         onDragLeave={handleDrag}
@@ -153,7 +153,7 @@ export default function FileUpload({
               </div>
             ) : (
               <div className="relative z-20 flex items-center gap-3 rounded-lg bg-[#FFFFFF] p-3 pointer-events-none">
-                <Icon className="w-8 h-8 text-[#2563EB]" />
+                <Icon className="w-8 h-8 text-[#36454F]" />
                 <div className="flex-1">
                   <p className="break-all text-sm font-medium text-[#0F172A]">
                     {selectedFile?.name || 'File selected'}

@@ -38,7 +38,7 @@ export default function About() {
   return (
     <section id="about" className="section-space relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-[#F1F5F9] via-[#F8FAFC] to-[#F1F5F9]" />
-      <div className="blob w-[400px] h-[400px] bg-[#2563EB] top-0 right-0 opacity-[0.05]" />
+      <div className="blob w-[400px] h-[400px] bg-[#36454F] top-0 right-0 opacity-[0.05]" />
 
       <div className="container-custom relative z-10" ref={ref}>
         {/* Section Header */}
@@ -88,7 +88,7 @@ export default function About() {
                   animate={isInView ? { opacity: 1, x: 0 } : {}}
                   transition={{ delay: 0.5 + i * 0.1 }}
                 >
-                  <HiCheckBadge className="w-5 h-5 text-[#2563EB] flex-shrink-0 mt-0.5" />
+                  <HiCheckBadge className="w-5 h-5 text-[#36454F] flex-shrink-0 mt-0.5" />
                   <span className="text-[#0F172A] text-sm">{item}</span>
                 </motion.div>
               ))}
@@ -100,7 +100,7 @@ export default function About() {
                 const Icon = FACT_ICONS[label];
                 return (
                   <div key={label} className="glass-card min-w-0 p-4 rounded-xl flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#2563EB]/10 text-[#2563EB]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#36454F]/10 text-[#36454F]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -134,7 +134,7 @@ export default function About() {
               {/* Main Image Container */}
               <div
                 className="relative w-full rounded-3xl p-[2px] overflow-hidden group shadow-[0_8px_30px_rgba(15,23,42,0.08)]"
-                style={{ background: 'linear-gradient(135deg, #2563EB, #06B6D4)' }}
+                style={{ background: 'linear-gradient(135deg, #36454F 0%, #36454F 58%, #C9A227 100%)' }}
               >
                 <div className="relative rounded-[calc(1.5rem-2px)] overflow-hidden bg-[#F8FAFC] h-full w-full">
                   <img

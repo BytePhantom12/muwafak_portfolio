@@ -6,9 +6,9 @@ const iconMap = { FaGithub, FaLinkedinIn, FaFacebookF, FaInstagram, FaWhatsapp }
 
 const navLinks = [
   { label: 'Home', to: 'home' },
+  { label: 'Projects', to: 'projects' },
   { label: 'About', to: 'about' },
   { label: 'Skills', to: 'skills' },
-  { label: 'Projects', to: 'projects' },
   { label: 'Experience', to: 'journey' },
   { label: 'Certifications', to: 'certifications' },
   { label: 'Contact', to: 'contact' },
@@ -25,16 +25,16 @@ export default function Footer() {
 
   return (
     <footer className="relative border-t border-[#E2E8F0]/20 bg-[#F8FAFC] overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#2563EB]/50 to-transparent" />
-      <div className="blob w-[400px] h-[400px] bg-[#2563EB] top-[-200px] left-1/2 -translate-x-1/2 opacity-[0.04]" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#36454F]/50 to-transparent" />
+      <div className="blob w-[400px] h-[400px] bg-[#36454F] top-[-200px] left-1/2 -translate-x-1/2 opacity-[0.04]" />
 
       <div className="container-custom py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#E2E8F0] flex items-center justify-center shadow-[0_0_15px_rgba(37, 99, 235,0.2)]">
-                <span className="text-white font-bold font-display">{firstName.charAt(0)}</span>
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#36454F] to-[#242E35] flex items-center justify-center shadow-[0_0_15px_rgba(54, 69, 79,0.2)]">
+                <span className="text-[#C9A227] font-bold font-display">{firstName.charAt(0)}</span>
               </div>
               <span className="text-[#0F172A] font-display font-extrabold text-xl">
                 {firstName}{remainingNames.length > 0 && ' '}
@@ -56,7 +56,7 @@ export default function Footer() {
                     rel="noopener noreferrer"
                     aria-label={label}
                     className="w-9 h-9 flex items-center justify-center rounded-xl glass-card text-[#64748B]
-                      hover:text-[#2563EB] hover:border-[#2563EB]/30 transition-all duration-300"
+                      hover:text-[#36454F] hover:border-[#36454F]/30 transition-all duration-300"
                   >
                     {Icon && <Icon className="w-3.5 h-3.5" />}
                   </a>
@@ -76,11 +76,11 @@ export default function Footer() {
                     smooth={true}
                     duration={600}
                     offset={-80}
-                    className="text-[#64748B] hover:text-[#2563EB] transition-colors duration-200 text-sm cursor-pointer
+                    className="text-[#64748B] hover:text-[#36454F] transition-colors duration-200 text-sm cursor-pointer
                       flex items-center gap-2 group"
                     id={`footer-nav-${link.to}`}
                   >
-                    <span className="w-1 h-1 rounded-full bg-[#2563EB] opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <span className="w-1 h-1 rounded-full bg-[#36454F] opacity-0 group-hover:opacity-100 transition-opacity" />
                     {link.label}
                   </Link>
                 </li>
@@ -95,7 +95,7 @@ export default function Footer() {
               <a
                 href={`mailto:${contact.email}`}
                 id="footer-email"
-                className="break-all text-sm font-medium text-[#2563EB] transition-all hover:underline"
+                className="break-all text-sm font-medium text-[#36454F] transition-all hover:underline"
               >
                 {contact.email}
               </a>

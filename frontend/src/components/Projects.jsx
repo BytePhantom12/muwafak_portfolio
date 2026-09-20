@@ -11,8 +11,8 @@ const FILTERS = ['All', ...PROJECT_CATEGORIES];
 
 // Data Analytics and Backend carry the primary accent colors; Full Stack is intentionally muted.
 const CATEGORY_STYLES = {
-  'Data Analytics': '#f59e0b',
-  Backend: '#2563EB',
+  'Data Analytics': '#C9A227',
+  Backend: '#36454F',
   'Full Stack': '#64748B',
 };
 
@@ -88,17 +88,17 @@ function ProjectSlideshow({ images, title, hovered }) {
         {images.map((_, i) => (
           <div
             key={i}
-            className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${i === currentIndex ? 'bg-[#2563EB] w-4' : 'bg-[#E2E8F0]/60'
+            className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${i === currentIndex ? 'bg-[#36454F] w-4' : 'bg-[#E2E8F0]/60'
               }`}
           />
         ))}
       </div>
 
       {/* Corner Markers */}
-      <div className="absolute top-2 left-2 w-2 h-2 border-l border-t border-[#2563EB]/50 z-20" />
-      <div className="absolute top-2 right-2 w-2 h-2 border-r border-t border-[#2563EB]/50 z-20" />
-      <div className="absolute bottom-2 left-2 w-2 h-2 border-l border-b border-[#2563EB]/50 z-20" />
-      <div className="absolute bottom-2 right-2 w-2 h-2 border-r border-b border-[#2563EB]/50 z-20" />
+      <div className="absolute top-2 left-2 w-2 h-2 border-l border-t border-[#36454F]/50 z-20" />
+      <div className="absolute top-2 right-2 w-2 h-2 border-r border-t border-[#36454F]/50 z-20" />
+      <div className="absolute bottom-2 left-2 w-2 h-2 border-l border-b border-[#36454F]/50 z-20" />
+      <div className="absolute bottom-2 right-2 w-2 h-2 border-r border-b border-[#36454F]/50 z-20" />
 
       {/* Digital Grid Overlay */}
       <div className="absolute inset-0 bg-grid-black/[0.03] pointer-events-none" />
@@ -175,17 +175,6 @@ function ProjectTitle({ title, accentColor }) {
 function ProjectLinks({ project, compact = false }) {
   return (
     <div className={`flex flex-wrap gap-2 ${compact ? '' : 'mt-6'}`}>
-      {project.githubUrl && (
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`btn-outline px-3 ${compact ? 'py-2 text-sm' : ''}`}
-        >
-          <FaGithub className="h-4 w-4" />
-          GitHub
-        </a>
-      )}
       {project.liveUrl && (
         <a
           href={project.liveUrl}
@@ -285,7 +274,7 @@ function ProjectModal({ project, onClose }) {
             <div className="mt-7">
               <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-[#0F172A]">Highlights</h3>
               <ul className="space-y-2 text-sm leading-6 text-[#475569]">
-                {project.features.map((feature) => <li key={feature} className="flex gap-2"><span className="text-[#2563EB]">&#8226;</span>{feature}</li>)}
+                {project.features.map((feature) => <li key={feature} className="flex gap-2"><span className="text-[#36454F]">&#8226;</span>{feature}</li>)}
               </ul>
             </div>
           )}
@@ -378,6 +367,18 @@ function ProjectCard({ project, index, onReadMore }) {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => onReadMore(project)} className="btn-primary px-4 py-2 text-sm">Read More</button>
+          {project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-outline px-4 py-2 text-sm"
+              aria-label={`View ${project.title} source on GitHub`}
+            >
+              <FaGithub className="h-4 w-4" />
+              GitHub
+            </a>
+          )}
         </div>
       </div>
     </motion.div>
@@ -408,7 +409,7 @@ export default function Projects() {
       <section id="projects" className="py-24 md:py-32 relative overflow-hidden">
         <div className="container-custom flex items-center justify-center">
           <div className="text-center">
-            <div className="w-16 h-16 border-4 border-[#2563EB] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <div className="w-16 h-16 border-4 border-[#36454F] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
             <p className="text-[#64748B]">Loading projects...</p>
           </div>
         </div>
@@ -419,7 +420,7 @@ export default function Projects() {
   return (
     <section id="projects" className="section-space relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9]" />
-      <div className="blob w-[500px] h-[500px] bg-[#2563EB] top-1/2 right-0 opacity-[0.05] -translate-y-1/2" />
+      <div className="blob w-[500px] h-[500px] bg-[#36454F] top-1/2 right-0 opacity-[0.05] -translate-y-1/2" />
       <div className="blob w-[400px] h-[400px] bg-[#E2E8F0] bottom-0 left-1/4 opacity-[0.08]" />
 
       <div className="container-custom relative z-10" ref={ref}>
@@ -432,7 +433,7 @@ export default function Projects() {
           viewport={{ once: true, margin: '-100px' }}
         >
           <h2 className="section-title">
-            My <span className="text-gradient">Projects</span>
+            Featured <span className="text-gradient">Projects</span>
           </h2>
           <p className="section-subtitle mx-0">
             A selection of my Data Analytics and Backend work, alongside full-stack builds
@@ -450,8 +451,8 @@ export default function Projects() {
                 aria-pressed={isActive}
                 onClick={() => setActiveFilter(filter)}
                 className={`rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-300 ${isActive
-                    ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-[0_4px_14px_rgba(37,99,235,0.25)]'
-                    : 'border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#2563EB]/40 hover:text-[#2563EB]'
+                    ? 'border-[#36454F] bg-[#36454F] text-white shadow-[0_4px_14px_rgba(54, 69, 79,0.25)]'
+                    : 'border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#36454F]/40 hover:text-[#36454F]'
                   }`}
               >
                 {filter}

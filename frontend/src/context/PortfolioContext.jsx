@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import { portfolioAPI } from '../services/api';
-import { normalizeCategoryName, groupSkillsByCategory } from '../utils/skillUtils';
+import { groupSkillsByCategory } from '../utils/skillUtils';
 import { normalizeProjectCategory } from '../utils/projectCategory';
 
 const EMPTY_PORTFOLIO_DATA = {
@@ -97,9 +97,11 @@ const transformPortfolioData = (dbData) => {
     // (Data & Analytics + Backend Development first — see SKILL_CATEGORY_ORDER for the single source of truth).
     skillCategories: groupSkillsByCategory(
       (source.skills || []).flatMap((skillCategory) => {
-        const categoryName = normalizeCategoryName(skillCategory.category || skillCategory.name);
+        // Kept raw: groupSkillsByCategory normalizes per skill, so merged web categories can still
+        // be split into Frontend/Backend by skill name.
+        const categoryName = skillCategory.category || skillCategory.name;
         const rawItems = skillCategory.items || skillCategory.skills || [];
-        return rawItems.map((item) => ({ ...item, category: categoryName }));
+        return rawItems.map((item) => ({ ...item, category: item?.category || categoryName }));
       })
     ).filter((category) => category.skills.length > 0),
 
@@ -110,9 +112,9 @@ const transformPortfolioData = (dbData) => {
       title: project.title,
       description: project.description,
       category: normalizeProjectCategory(project),
-      gradientStart: '#2563EB',
-      gradientEnd: '#E2E8F0',
-      accentColor: project.featured ? '#2563EB' : '#64748B',
+      gradientStart: '#36454F',
+      gradientEnd: '#242E35',
+      accentColor: project.featured ? '#36454F' : '#64748B',
       tags: Array.isArray(project.technologies) ? project.technologies.join(', ') : (project.technologies || ''),
       features: Array.isArray(project.features) ? project.features : [],
       githubUrl: project.githubUrl || '',

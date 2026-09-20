@@ -27,13 +27,14 @@ const FALLBACK_CAPABILITY_PHRASES = [
   'Skilled in Data Analysis & Visualization',
 ];
 
+// Charcoal-to-gold ramp rather than each library's brand color, so the orbit reads as one palette.
 const TECH_STACK = [
-  { name: 'Python', Icon: FaPython, color: '#2563EB' },
-  { name: 'SQL', Icon: FaDatabase, color: '#64748B' },
-  { name: 'Django', Icon: SiDjango, color: '#0F172A' },
-  { name: 'FastAPI', Icon: SiFastapi, color: '#009688' },
-  { name: 'React', Icon: SiReact, color: '#149ECA' },
-  { name: 'Tailwind CSS', Icon: SiTailwindcss, color: '#06B6D4' },
+  { name: 'Python', Icon: FaPython, color: '#36454F' },
+  { name: 'SQL', Icon: FaDatabase, color: '#4A5A66' },
+  { name: 'Django', Icon: SiDjango, color: '#242E35' },
+  { name: 'FastAPI', Icon: SiFastapi, color: '#5A6B78' },
+  { name: 'React', Icon: SiReact, color: '#C9A227' },
+  { name: 'Tailwind CSS', Icon: SiTailwindcss, color: '#7D8D99' },
 ];
 
 const CAPABILITIES = ['Data Analytics', 'Backend APIs', 'Full-Stack Applications'];
@@ -76,7 +77,7 @@ export default function Hero() {
     return (
       <section id="home" className="relative min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#2563EB] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-[#36454F] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-[#64748B]">Loading portfolio...</p>
         </div>
       </section>
@@ -91,9 +92,9 @@ export default function Hero() {
       {/* Background layer */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#F8FAFC] via-[#F8FAFC] to-[#F1F5F9]">
         <div className="absolute inset-0 dot-grid opacity-40" />
-        <div className="blob w-[500px] h-[500px] bg-[#2563EB] top-[-100px] right-[-100px] opacity-[0.07]" />
+        <div className="blob w-[500px] h-[500px] bg-[#36454F] top-[-100px] right-[-100px] opacity-[0.07]" />
         <div className="blob w-[600px] h-[600px] bg-[#E2E8F0] bottom-[-150px] left-[-150px] opacity-[0.15]" />
-        <div className="blob w-[300px] h-[300px] bg-[#2563EB] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.05]" />
+        <div className="blob w-[300px] h-[300px] bg-[#36454F] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.05]" />
       </div>
 
       <div className="hero-content container-custom relative z-10 pb-16 sm:pb-20">
@@ -122,7 +123,7 @@ export default function Hero() {
 
             <motion.div
               variants={itemVariants}
-              className="mb-8 min-h-6 max-w-full break-words font-display text-sm font-semibold text-[#2563EB] sm:text-base [&_span]:whitespace-normal"
+              className="mb-8 min-h-6 max-w-full break-words font-display text-sm font-semibold text-[#36454F] sm:text-base [&_span]:whitespace-normal"
             >
               <RotatingRole phrases={capabilityPhrases} />
             </motion.div>
@@ -157,7 +158,7 @@ export default function Hero() {
                   id="hero-github"
                   aria-label="GitHub profile"
                   className="flex h-11 w-11 items-center justify-center rounded-xl glass-card text-[#64748B]
-                    hover:text-[#2563EB] hover:border-[#2563EB]/30 transition-all duration-300"
+                    hover:text-[#36454F] hover:border-[#36454F]/30 transition-all duration-300"
                 >
                   <FaGithub className="w-5 h-5" />
                 </a>
@@ -188,7 +189,7 @@ export default function Hero() {
             transition={{ duration: 0.8, ease: 'easeOut', delay: 0.2 }}
           >
             <div className="relative animate-float">
-              <div className="absolute inset-[-16px] rounded-full bg-gradient-to-br from-[#2563EB]/20 to-[#E2E8F0]/20 blur-xl animate-pulse-slow" />
+              <div className="absolute inset-[-16px] rounded-full bg-gradient-to-br from-[#36454F]/20 to-[#C9A227]/10 blur-xl animate-pulse-slow" />
               <div className="profile-ring h-52 w-52 sm:h-64 sm:w-64 lg:h-[280px] lg:w-[280px]">
                 <img
                   src={profileImage}
@@ -244,7 +245,7 @@ export default function Hero() {
         <span className="text-xs text-[#64748B]">Scroll down</span>
         <div className="w-5 h-9 border border-[#E2E8F0]/40 rounded-full flex items-start justify-center p-1">
           <motion.div
-            className="w-1 h-2 bg-[#2563EB] rounded-full"
+            className="w-1 h-2 bg-[#36454F] rounded-full"
             animate={{ y: [0, 16, 0] }}
             transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
           />

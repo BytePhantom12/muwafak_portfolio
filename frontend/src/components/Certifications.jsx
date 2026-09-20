@@ -32,13 +32,13 @@ function CertificationCard({ cert, index }) {
             className="h-11 w-11 shrink-0 rounded-xl object-cover"
           />
         ) : (
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2563EB]/10 text-[#2563EB]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#36454F]/10 text-[#36454F]">
             <HiCheckBadge className="h-5 w-5" aria-hidden="true" />
           </span>
         )}
         <div className="min-w-0">
           <h3 className="break-words font-display text-base font-bold leading-snug text-[#0F172A]">{cert.title}</h3>
-          {cert.issuer && <p className="text-sm font-medium text-[#2563EB]">{cert.issuer}</p>}
+          {cert.issuer && <p className="text-sm font-medium text-[#36454F]">{cert.issuer}</p>}
           {issueDate && <p className="mt-0.5 text-xs text-[#64748B]">{issueDate}</p>}
         </div>
       </div>
@@ -50,7 +50,7 @@ function CertificationCard({ cert, index }) {
       {skills.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Related skills">
           {skills.map((skill) => (
-            <li key={skill} className="rounded-full bg-[#2563EB]/8 px-3 py-1 text-xs text-[#1D4ED8]">{skill}</li>
+            <li key={skill} className="rounded-full bg-[#36454F]/8 px-3 py-1 text-xs text-[#242E35]">{skill}</li>
           ))}
         </ul>
       )}
@@ -61,7 +61,7 @@ function CertificationCard({ cert, index }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`View credential: ${cert.title}`}
-          className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-[#2563EB] hover:text-[#1D4ED8] transition-colors"
+          className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-[#36454F] hover:text-[#242E35] transition-colors"
         >
           View Credential
           <HiArrowTopRightOnSquare className="h-3.5 w-3.5" aria-hidden="true" />

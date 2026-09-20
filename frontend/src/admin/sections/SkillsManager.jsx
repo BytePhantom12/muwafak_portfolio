@@ -41,8 +41,8 @@ export default function SkillsManager() {
       const flatSkills = (portfolioData.skillCategories || []).flatMap((skillCategory, catIndex) =>
         (skillCategory.skills || skillCategory.items || []).map((item, itemIndex) => ({
           _id: `${catIndex}-${itemIndex}`,
-          ...normalizeSkillItem(item, normalizeCategoryName(skillCategory.name || skillCategory.category), skillCategory.color),
-          category: normalizeCategoryName(skillCategory.name || skillCategory.category),
+          ...normalizeSkillItem(item, item?.category || skillCategory.name || skillCategory.category, skillCategory.color),
+          category: normalizeCategoryName(item?.category || skillCategory.name || skillCategory.category, item?.name),
         }))
       );
       setSkills(flatSkills);
@@ -206,14 +206,14 @@ export default function SkillsManager() {
                 <div className="flex items-center gap-3">
                   <div
                     className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm font-bold"
-                    style={{ backgroundColor: categories.find(c => c.name === formData.category)?.color || '#2563EB' }}
+                    style={{ backgroundColor: categories.find(c => c.name === formData.category)?.color || '#36454F' }}
                   >
                     <SkillIcon
                       skill={{
                         name: formData.name,
                         iconType: formData.iconType,
                         icon: formData.icon,
-                        color: categories.find((c) => c.name === formData.category)?.color || '#2563EB',
+                        color: categories.find((c) => c.name === formData.category)?.color || '#36454F',
                       }}
                       className="w-6 h-6"
                       imageClassName="w-6 h-6"

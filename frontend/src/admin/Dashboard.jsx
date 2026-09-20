@@ -74,7 +74,7 @@ export default function Dashboard({ onLogout }) {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="touch-target lg:hidden flex items-center justify-center rounded-xl glass-card text-[#64748B] hover:text-[#2563EB] transition-colors"
+              className="touch-target lg:hidden flex items-center justify-center rounded-xl glass-card text-[#64748B] hover:text-[#36454F] transition-colors"
               aria-label="Toggle mobile menu"
               aria-expanded={sidebarOpen}
               aria-controls="admin-sidebar"
@@ -85,7 +85,7 @@ export default function Dashboard({ onLogout }) {
             {/* Desktop Sidebar Toggle */}
             <button
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="hidden lg:flex p-2 rounded-xl glass-card text-[#64748B] hover:text-[#2563EB] transition-colors"
+              className="hidden lg:flex p-2 rounded-xl glass-card text-[#64748B] hover:text-[#36454F] transition-colors"
               aria-label="Toggle sidebar"
             >
               {sidebarCollapsed ? <HiChevronRight className="w-5 h-5" /> : <HiChevronLeft className="w-5 h-5" />}
@@ -101,7 +101,7 @@ export default function Dashboard({ onLogout }) {
             {/* Go Home Button */}
             <Link
               to="/"
-              className="p-2 sm:px-4 sm:py-2 rounded-xl glass-card text-[#64748B] hover:text-[#2563EB] hover:border-[#2563EB]/30 hover:shadow-[0_0_15px_rgba(37, 99, 235,0.15)] transition-all duration-300 flex items-center gap-2"
+              className="p-2 sm:px-4 sm:py-2 rounded-xl glass-card text-[#64748B] hover:text-[#36454F] hover:border-[#36454F]/30 hover:shadow-[0_0_15px_rgba(54, 69, 79,0.15)] transition-all duration-300 flex items-center gap-2"
               title="Go to Homepage"
             >
               <HiHome className="w-4 h-4" />
@@ -144,7 +144,7 @@ export default function Dashboard({ onLogout }) {
                 key={id}
                 onClick={() => handleSectionChange(id)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 group relative ${activeSection === id
-                    ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]'
+                    ? 'bg-[#FAF6EA] text-[#36454F] border border-[#E3D3A0]'
                     : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/20'
                   }`}
                 title={sidebarCollapsed ? label : ''}
@@ -247,11 +247,11 @@ function Overview({ setActiveSection }) {
   );
 
   const stats = [
-    { label: 'Projects', value: portfolioData.projects.length, icon: HiRectangleStack, color: 'from-[#2563EB] to-[#1D4ED8]' },
-    { label: 'Skills', value: skillCount, icon: HiCodeBracket, color: 'from-[#06B6D4] to-[#2563EB]' },
-    { label: 'Experience Entries', value: portfolioData.experience.length, icon: HiBriefcase, color: 'from-[#2563EB] to-[#06B6D4]' },
-    { label: 'Education Entries', value: portfolioData.education.length, icon: HiAcademicCap, color: 'from-[#BFDBFE] to-[#2563EB]' },
-    { label: 'Messages', value: messageStats.total, detail: `${messageStats.unread} unread`, icon: HiEnvelope, color: 'from-[#1D4ED8] to-[#06B6D4]' },
+    { label: 'Projects', value: portfolioData.projects.length, icon: HiRectangleStack, color: 'from-[#36454F] to-[#242E35]' },
+    { label: 'Skills', value: skillCount, icon: HiCodeBracket, color: 'from-[#36454F] to-[#242E35]' },
+    { label: 'Experience Entries', value: portfolioData.experience.length, icon: HiBriefcase, color: 'from-[#36454F] to-[#4A5A66]' },
+    { label: 'Education Entries', value: portfolioData.education.length, icon: HiAcademicCap, color: 'from-[#4A5A66] to-[#242E35]' },
+    { label: 'Messages', value: messageStats.total, detail: `${messageStats.unread} unread`, icon: HiEnvelope, color: 'from-[#242E35] to-[#5F7080]' },
   ];
 
   return (
@@ -280,7 +280,7 @@ function Overview({ setActiveSection }) {
             </div>
             <h3 className="text-xl lg:text-2xl font-bold font-display text-gradient mb-1">{value}</h3>
             <p className="text-xs lg:text-sm text-[#64748B]">{label}</p>
-            {detail && <p className="mt-1 text-xs font-medium text-[#2563EB]">{detail}</p>}
+            {detail && <p className="mt-1 text-xs font-medium text-[#36454F]">{detail}</p>}
           </div>
         ))}
       </div>

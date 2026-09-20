@@ -1,58 +1,66 @@
-import { useRef, useEffect } from 'react';
-import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 import { usePortfolioData } from '../context/usePortfolioData';
 import SkillIcon from './SkillIcon';
 
-function Counter({ value }) {
-  const ref = useRef(null);
-  const motionVal = useMotionValue(0);
-  const spring = useSpring(motionVal, { duration: 1500, bounce: 0 });
-  const display = useTransform(spring, (v) => Math.round(v));
-  const isInView = useInView(ref, { once: true });
-
-  useEffect(() => {
-    if (isInView) motionVal.set(value);
-  }, [isInView, motionVal, value]);
-
-  return <motion.span ref={ref}>{display}</motion.span>;
-}
-
-function SkillCard({ skill, index }) {
+function CategoryCard({ category, index }) {
   return (
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-20px' }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      whileHover={{ y: -8, scale: 1.02 }}
-      className="bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#BFDBFE] hover:shadow-card transition-all rounded-[1.25rem] p-6 flex flex-col items-center gap-4 relative overflow-hidden group w-full"
-      style={{ '--skill-color': skill.color }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.5, delay: index * 0.08 }}
+      whileHover={{ y: -6 }}
+      className="group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-[#E2E8F0] bg-white transition-all hover:border-[#E3D3A0] hover:shadow-card"
     >
       <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-[0.04] transition-opacity duration-300"
-        style={{ background: skill.color }}
+        className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-[0.03]"
+        style={{ background: category.color }}
       />
 
-      {/* Icon Container */}
-      <div className="w-16 h-16 flex items-center justify-center relative mt-2">
-        <div
-          className="absolute inset-0 rounded-full blur-[24px] opacity-20 group-hover:opacity-50 transition-opacity duration-500 scale-150"
-          style={{ background: skill.color }}
-        />
-        <SkillIcon
-          skill={skill}
-          className="w-11 h-11 relative z-10 transition-transform duration-500 group-hover:scale-110 drop-shadow-md"
-          imageClassName="w-11 h-11 object-contain"
-          style={{ color: skill.color }}
-        />
-      </div>
+      {/* Card header: category name + how many skills sit under it */}
+      <header className="relative flex items-center justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className="h-2.5 w-2.5 shrink-0 rounded-full"
+            style={{ backgroundColor: category.color, boxShadow: `0 0 10px ${category.color}` }}
+          />
+          <h3 className="min-w-0 break-words text-lg font-bold tracking-wide text-[#0F172A] sm:text-xl">
+            {category.name}
+          </h3>
+        </div>
+        <span
+          className="flex h-7 min-w-[1.75rem] shrink-0 items-center justify-center rounded-full px-2 text-sm font-bold"
+          style={{ backgroundColor: `${category.color}1A`, color: category.color }}
+        >
+          {category.skills.length}
+        </span>
+      </header>
 
-      {/* Skill Name */}
-      <span className="text-base font-bold text-[#0F172A] tracking-wide mt-2">
-        {skill.name}
-      </span>
+      <div className="relative h-px bg-[#E2E8F0]" />
 
-    </motion.div>
+      <ul className="relative flex flex-col px-2 py-2 sm:px-3 sm:py-3">
+        {category.skills.map((skill) => (
+          <li
+            key={skill.name}
+            className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F8FAFC]"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <SkillIcon
+                skill={skill}
+                className="h-5 w-5 shrink-0"
+                imageClassName="h-5 w-5 object-contain"
+                style={{ color: skill.color }}
+              />
+              <span className="min-w-0 break-words text-sm font-medium text-[#0F172A]">
+                {skill.name}
+              </span>
+            </span>
+            <Check className="h-4 w-4 shrink-0 text-[#36454F]" aria-hidden="true" />
+          </li>
+        ))}
+      </ul>
+    </motion.article>
   );
 }
 
@@ -65,7 +73,7 @@ export default function Skills() {
       <section id="skills" className="py-24 md:py-32 relative overflow-hidden bg-[#F1F5F9]">
         <div className="container-custom flex items-center justify-center">
           <div className="text-center">
-            <div className="w-16 h-16 border-4 border-[#2563EB] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <div className="w-16 h-16 border-4 border-[#36454F] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
             <p className="text-[#64748B]">Loading skills...</p>
           </div>
         </div>
@@ -77,75 +85,30 @@ export default function Skills() {
     <section id="skills" className="section-space relative overflow-hidden bg-[#F1F5F9]">
       {/* Subtle Background Elements */}
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#E2E8F0]/20 to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#BFDBFE]/20 via-[#F1F5F9] to-[#F1F5F9] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#E3D3A0]/10 via-[#F1F5F9] to-[#F1F5F9] pointer-events-none" />
 
       <div className="container-custom relative z-10">
 
         {/* Header Section */}
-        <div className="mb-12 flex flex-col justify-between gap-6 sm:mb-16 lg:mb-20 lg:flex-row lg:items-end lg:gap-8">
-          <div className="max-w-2xl">
-            <h2 className="section-title mb-5">
-              Skills & <span className="text-[#2563EB]">Technologies</span>
-            </h2>
-            <p className="section-subtitle mx-0">
-              Tools and technologies I work with to bring ideas to life.
-            </p>
-          </div>
+        <motion.div
+          className="mb-10 max-w-2xl text-left sm:mb-14 lg:mb-16"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: 0.6 }}
+        >
+          <h2 className="section-title mb-5">
+            Technical <span className="text-[#36454F]">Skills</span>
+          </h2>
+          <p className="section-subtitle mx-0">
+            Technologies I use to build, analyze and deploy solutions.
+          </p>
+        </motion.div>
 
-          {/* Top Right Stats */}
-          <div className="grid w-full grid-cols-3 gap-2 select-none sm:flex sm:w-auto sm:gap-4">
-            <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl px-2 py-3 sm:rounded-2xl sm:px-6 sm:py-4 flex flex-col items-center hover:border-[#BFDBFE] transition-colors">
-              <span className="text-2xl font-bold text-[#0F172A] mb-1"><Counter value={portfolioData.about.yearsOfExperience} />+</span>
-              <span className="text-[10px] text-[#64748B] uppercase tracking-widest font-semibold">Years Exp</span>
-            </div>
-            <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl px-2 py-3 sm:rounded-2xl sm:px-6 sm:py-4 flex flex-col items-center hover:border-[#BFDBFE] transition-colors">
-              <span className="text-2xl font-bold text-[#0F172A] mb-1"><Counter value={portfolioData.projects.length} /></span>
-              <span className="text-[10px] text-[#64748B] uppercase tracking-widest font-semibold">Projects</span>
-            </div>
-            <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl px-2 py-3 sm:rounded-2xl sm:px-6 sm:py-4 flex flex-col items-center hover:border-[#BFDBFE] transition-colors">
-              <span className="text-2xl font-bold text-[#0F172A] mb-1"><Counter value={portfolioData.skillCategories.reduce((acc, cat) => acc + cat.skills.length, 0)} />+</span>
-              <span className="text-[10px] text-[#64748B] uppercase tracking-widest font-semibold">Tech Stack</span>
-            </div>
-          </div>
-        </div>
-
-        {/* All Categories Sequential List */}
-        <div className="flex flex-col gap-12 md:gap-20">
-          {categories.map((cat) => (
-            <div key={cat.name} className="flex flex-col gap-8">
-
-              {/* Category Header */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.5 }}
-                className="flex items-center gap-4 w-full"
-              >
-                <div
-                  className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0]/30"
-                >
-                  <div
-                    className="w-3 h-3 rounded-full animate-pulse"
-                    style={{ backgroundColor: cat.color, boxShadow: `0 0 12px ${cat.color}` }}
-                  />
-                </div>
-                <h3 className="min-w-0 break-words text-xl sm:text-2xl md:text-3xl font-bold text-[#0F172A] tracking-wide">
-                  {cat.name}
-                </h3>
-
-                {/* Divider */}
-                <div className="ml-2 h-px flex-1 md:ml-4" style={{ background: `linear-gradient(90deg, ${cat.color}40, transparent)` }} />
-              </motion.div>
-
-              {/* Skills Grid */}
-              <div className="grid grid-cols-1 gap-4 min-[430px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 md:gap-5 xl:grid-cols-6">
-                {cat.skills.map((skill, index) => (
-                  <SkillCard key={skill.name} skill={skill} index={index} />
-                ))}
-              </div>
-
-            </div>
+        {/* Category Cards */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+          {categories.map((category, index) => (
+            <CategoryCard key={category.name} category={category} index={index} />
           ))}
         </div>
 

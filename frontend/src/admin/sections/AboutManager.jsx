@@ -247,7 +247,7 @@ export default function AboutManager() {
               ))}
               <button
                 onClick={addHighlight}
-                className="text-sm text-accent hover:text-[#1D4ED8] transition-colors"
+                className="text-sm text-accent hover:text-[#242E35] transition-colors"
               >
                 + Add Highlight
               </button>

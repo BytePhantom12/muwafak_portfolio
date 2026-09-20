@@ -17,13 +17,13 @@ const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 const RouteFallback = () => (
   <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]" role="status">
-    <span className="h-12 w-12 animate-spin rounded-full border-4 border-[#2563EB] border-t-transparent" />
+    <span className="h-12 w-12 animate-spin rounded-full border-4 border-[#36454F] border-t-transparent" />
     <span className="sr-only">Loading page</span>
   </div>
 );
 
 const SectionDivider = () => (
-  <div className="w-full h-px bg-gradient-to-r from-transparent via-[#2563EB]/20 to-transparent" />
+  <div className="w-full h-px bg-gradient-to-r from-transparent via-[#36454F]/20 to-transparent" />
 );
 
 function Portfolio() {
@@ -33,13 +33,13 @@ function Portfolio() {
       <main>
         <Hero />
         <SectionDivider />
-        <About />
+        <Projects />
         <SectionDivider />
-        <Journey />
+        <About />
         <SectionDivider />
         <Skills />
         <SectionDivider />
-        <Projects />
+        <Journey />
         <SectionDivider />
         <Certifications />
         <SectionDivider />

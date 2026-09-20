@@ -1,53 +1,94 @@
 import { getIconComponent } from './iconMap';
 
 // Single source of truth for canonical category names and their recruiter-facing priority order.
-// Data Analysis leads (primary focus); Web Development merges backend + frontend, ordered backend-first below.
 export const SKILL_CATEGORY_ORDER = [
+  'Frontend',
+  'Backend',
   'Data Analysis',
-  'Web Development',
   'Databases',
   'Tools & Deployment',
 ];
 
 export const SKILL_CATEGORY_CONFIG = {
-  'Data Analysis': { color: '#f59e0b', emoji: '📊' },
-  'Web Development': { color: '#2563EB', emoji: '⚙️' },
-  Databases: { color: '#10b981', emoji: '🗄️' },
-  'Tools & Deployment': { color: '#06B6D4', emoji: '🛠️' },
+  Frontend: { color: '#36454F', emoji: '\u{1F5A5}️' },
+  Backend: { color: '#4A5A66', emoji: '⚙️' },
+  'Data Analysis': { color: '#C9A227', emoji: '\u{1F4CA}' },
+  Databases: { color: '#5F7080', emoji: '\u{1F5C4}️' },
+  'Tools & Deployment': { color: '#7D8D99', emoji: '\u{1F6E0}️' },
 };
 
-// Backend-first ordering within the merged "Web Development" category (unlisted skills keep their
-// original relative order at the end, via a stable sort).
+// Preferred ordering inside a category (unlisted skills keep their original relative order at the
+// end, via a stable sort).
 const CATEGORY_ITEM_ORDER = {
-  'Web Development': [
+  Frontend: ['React', 'Next.js', 'JavaScript', 'TypeScript', 'HTML5', 'CSS3', 'Tailwind CSS', 'Bootstrap'],
+  Backend: [
     'Python', 'Django', 'Django REST Framework', 'FastAPI', 'REST API',
     'JWT', 'JWT / Authentication', 'Authentication', 'Node.js', 'Express',
-    'React', 'Next.js', 'JavaScript', 'HTML5', 'CSS3', 'Tailwind CSS',
   ],
 };
+
+// Skills stored under a generic/merged web category are split back into Frontend vs Backend by name.
+const WEB_CATEGORY_SPLIT = {
+  React: 'Frontend',
+  'React.js': 'Frontend',
+  'Next.js': 'Frontend',
+  JavaScript: 'Frontend',
+  TypeScript: 'Frontend',
+  HTML5: 'Frontend',
+  HTML: 'Frontend',
+  CSS3: 'Frontend',
+  CSS: 'Frontend',
+  'Tailwind CSS': 'Frontend',
+  Tailwind: 'Frontend',
+  Bootstrap: 'Frontend',
+  Vite: 'Frontend',
+  Redux: 'Frontend',
+  'Framer Motion': 'Frontend',
+  Python: 'Backend',
+  Django: 'Backend',
+  'Django REST Framework': 'Backend',
+  FastAPI: 'Backend',
+  Flask: 'Backend',
+  'REST API': 'Backend',
+  'REST APIs': 'Backend',
+  JWT: 'Backend',
+  'JWT / Authentication': 'Backend',
+  Authentication: 'Backend',
+  'Node.js': 'Backend',
+  Express: 'Backend',
+  'Express.js': 'Backend',
+};
+
+// Categories that no longer stand on their own and are split per skill name instead.
+const MERGED_WEB_CATEGORIES = new Set(['Web Development', 'Web Dev', 'Full Stack', 'Development']);
 
 // Maps legacy/raw stored category names to the canonical display name (also covers identity mappings).
 const CATEGORY_ALIASES = {
   'Data & Analytics': 'Data Analysis',
   'Data Analytics': 'Data Analysis',
   'Data Analysis': 'Data Analysis',
-  Backend: 'Web Development',
-  Frontend: 'Web Development',
-  'Backend Development': 'Web Development',
-  'Frontend Development': 'Web Development',
-  'Web Development': 'Web Development',
+  Frontend: 'Frontend',
+  'Frontend Development': 'Frontend',
+  'Front-end': 'Frontend',
+  UI: 'Frontend',
+  Backend: 'Backend',
+  'Backend Development': 'Backend',
+  'Back-end': 'Backend',
+  API: 'Backend',
   Database: 'Databases',
   Databases: 'Databases',
   'Tools & Cloud': 'Tools & Deployment',
   Tools: 'Tools & Deployment',
   Cloud: 'Tools & Deployment',
+  DevOps: 'Tools & Deployment',
   'Tools & Deployment': 'Tools & Deployment',
 };
 
 export const SKILL_CATEGORY_OPTIONS = SKILL_CATEGORY_ORDER;
 
-export const normalizeCategoryName = (category) => {
-  if (!category) return 'Web Development';
+export const normalizeCategoryName = (category, skillName) => {
+  if (!category) return WEB_CATEGORY_SPLIT[skillName] || 'Backend';
+  if (MERGED_WEB_CATEGORIES.has(category)) return WEB_CATEGORY_SPLIT[skillName] || 'Backend';
   return CATEGORY_ALIASES[category] || category;
 };
 
@@ -62,7 +103,7 @@ const formatSkillNameFromUrl = (url) => {
 
 export const getSkillCategoryConfig = (category) => {
   const normalizedCategory = normalizeCategoryName(category);
-  return SKILL_CATEGORY_CONFIG[normalizedCategory] || SKILL_CATEGORY_CONFIG['Web Development'];
+  return SKILL_CATEGORY_CONFIG[normalizedCategory] || SKILL_CATEGORY_CONFIG.Backend;
 };
 
 export const normalizeSkillIcon = (iconValue, iconType) => {
@@ -136,11 +177,12 @@ export const normalizeSkillIcon = (iconValue, iconType) => {
   };
 };
 
-export const normalizeSkillItem = (item, fallbackCategory = 'Web Development', fallbackColor = getSkillCategoryConfig('Web Development').color) => {
-  const category = normalizeCategoryName(item?.category || fallbackCategory);
-  const categoryConfig = getSkillCategoryConfig(category);
+export const normalizeSkillItem = (item, fallbackCategory = 'Backend', fallbackColor = getSkillCategoryConfig('Backend').color) => {
   const normalizedIcon = normalizeSkillIcon(item?.icon ?? item, item?.iconType);
   const itemName = item?.name || item?.label || (normalizedIcon.iconType === 'image' && normalizedIcon.icon?.url ? formatSkillNameFromUrl(normalizedIcon.icon.url) : 'Skill');
+  // Name matters here: a skill stored under a merged web category is routed to Frontend or Backend by name.
+  const category = normalizeCategoryName(item?.category || fallbackCategory, itemName);
+  const categoryConfig = getSkillCategoryConfig(category);
 
   return {
     name: itemName,

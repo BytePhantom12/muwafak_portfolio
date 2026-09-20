@@ -252,7 +252,7 @@ export default function CertificationsManager() {
               ))}
               <button
                 onClick={addSkill}
-                className="text-sm text-accent hover:text-[#1D4ED8] transition-colors"
+                className="text-sm text-accent hover:text-[#242E35] transition-colors"
               >
                 + Add Skill
               </button>

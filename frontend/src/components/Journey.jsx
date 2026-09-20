@@ -25,12 +25,12 @@ function JourneyCard({ item, type, index }) {
       className="glass-card relative min-w-0 p-5 sm:p-6"
     >
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2563EB]/10 text-[#2563EB]">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#36454F]/10 text-[#36454F]">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
           <h4 className="break-words font-display text-lg font-bold text-[#0F172A]">{title || organization}</h4>
-          {title && organization && <p className="text-sm font-medium text-[#2563EB]">{organization}</p>}
+          {title && organization && <p className="text-sm font-medium text-[#36454F]">{organization}</p>}
           {(start || end) && <p className="mt-1 text-xs font-medium uppercase tracking-wide text-[#64748B]">{[start, end].filter(Boolean).join(' – ')}</p>}
         </div>
       </div>
@@ -40,7 +40,7 @@ function JourneyCard({ item, type, index }) {
         <ul className="mt-4 space-y-2" aria-label="Key responsibilities">
           {item.technologies.map((responsibility) => (
             <li key={responsibility} className="flex items-start gap-2 text-sm leading-relaxed text-[#334155]">
-              <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#2563EB]" aria-hidden="true" />
+              <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#36454F]" aria-hidden="true" />
               <span className="break-words">{responsibility}</span>
             </li>
           ))}
@@ -68,7 +68,7 @@ export default function Journey() {
           {experience.length > 0 && (
             <div>
               <h3 className="mb-4 flex items-center gap-2 font-display text-xl font-bold text-[#0F172A]">
-                <HiBriefcase className="h-5 w-5 text-[#2563EB]" aria-hidden="true" />
+                <HiBriefcase className="h-5 w-5 text-[#36454F]" aria-hidden="true" />
                 Experience
               </h3>
               <div className="space-y-4">
@@ -79,7 +79,7 @@ export default function Journey() {
           {education.length > 0 && (
             <div>
               <h3 className="mb-4 flex items-center gap-2 font-display text-xl font-bold text-[#0F172A]">
-                <HiAcademicCap className="h-5 w-5 text-[#2563EB]" aria-hidden="true" />
+                <HiAcademicCap className="h-5 w-5 text-[#36454F]" aria-hidden="true" />
                 Education
               </h3>
               <div className="space-y-4">

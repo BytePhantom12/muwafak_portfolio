@@ -22,8 +22,8 @@ export default function Contact() {
   const { contact, socials } = portfolioData;
 
   const contactInfo = [
-    { icon: HiEnvelope, label: 'Email', value: contact.email, href: contact.email ? `mailto:${contact.email}` : null, color: '#2563EB' },
-    { icon: HiMapPin, label: 'Location', value: contact.location, href: null, color: '#10b981' },
+    { icon: HiEnvelope, label: 'Email', value: contact.email, href: contact.email ? `mailto:${contact.email}` : null, color: '#36454F' },
+    { icon: HiMapPin, label: 'Location', value: contact.location, href: null, color: '#5A6B78' },
   ].filter((item) => item.value);
 
   const socialLinks = socials.filter((social) => social.href);
@@ -65,7 +65,7 @@ export default function Contact() {
   return (
     <section id="contact" className="section-space relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-[#F1F5F9] to-[#F8FAFC]" />
-      <div className="blob w-[500px] h-[500px] bg-[#2563EB] top-0 left-0 opacity-[0.05]" />
+      <div className="blob w-[500px] h-[500px] bg-[#36454F] top-0 left-0 opacity-[0.05]" />
       <div className="blob w-[400px] h-[400px] bg-[#E2E8F0] bottom-0 right-0 opacity-[0.08]" />
 
       <div className="container-custom relative z-10" ref={ref}>
@@ -109,7 +109,7 @@ export default function Contact() {
                   <div className="min-w-0">
                     <span className="text-xs text-[#64748B] uppercase tracking-wider block mb-0.5">{label}</span>
                     {href ? (
-                      <a href={href} className="break-all text-sm font-medium text-[#0F172A] transition-colors hover:text-[#2563EB]">
+                      <a href={href} className="break-all text-sm font-medium text-[#0F172A] transition-colors hover:text-[#36454F]">
                         {value}
                       </a>
                     ) : (
@@ -136,8 +136,8 @@ export default function Contact() {
                       rel="noopener noreferrer"
                       aria-label={label}
                       className="w-11 h-11 flex items-center justify-center rounded-xl glass-card
-                        text-[#64748B] hover:text-[#2563EB] hover:border-[#2563EB]/30
-                        hover:shadow-[0_0_15px_rgba(37, 99, 235,0.1)] transition-all duration-300"
+                        text-[#64748B] hover:text-[#36454F] hover:border-[#36454F]/30
+                        hover:shadow-[0_0_15px_rgba(54, 69, 79,0.1)] transition-all duration-300"
                     >
                       {Icon && <Icon className="w-4 h-4" />}
                     </a>
@@ -164,7 +164,7 @@ export default function Contact() {
             transition={{ duration: 0.7, delay: 0.4 }}
           >
             <div className="glass-card relative overflow-hidden rounded-2xl p-5 sm:rounded-[2rem] sm:p-10">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#2563EB]/10 to-[#E2E8F0]/10 blur-3xl rounded-full" />
+              <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#36454F]/10 to-[#C9A227]/5 blur-3xl rounded-full" />
 
               {submitted ? (
                 <motion.div
@@ -213,7 +213,7 @@ export default function Contact() {
                       className="form-input resize-none" />
                   </div>
                   <button type="submit" disabled={loading}
-                    className="w-full h-14 bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] rounded-xl text-white font-semibold flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(37, 99, 235,0.2)] disabled:opacity-70 disabled:cursor-not-allowed transition-all">
+                    className="w-full h-14 bg-gradient-to-r from-[#36454F] to-[#242E35] rounded-xl text-white font-semibold flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(54, 69, 79,0.2)] disabled:opacity-70 disabled:cursor-not-allowed transition-all">
                     {loading ? (
                       <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     ) : (
