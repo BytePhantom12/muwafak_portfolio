@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { HiAcademicCap, HiBriefcase } from 'react-icons/hi2';
 import { usePortfolioData } from '../context/usePortfolioData';
 
@@ -17,7 +17,7 @@ function JourneyCard({ item, type, index }) {
   const end = item.current ? 'Present' : formatDate(item.endDate);
 
   return (
-    <motion.article
+    <m.article
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
@@ -46,7 +46,7 @@ function JourneyCard({ item, type, index }) {
           ))}
         </ul>
       )}
-    </motion.article>
+    </m.article>
   );
 }
 

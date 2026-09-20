@@ -1,10 +1,11 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Link } from 'react-scroll';
 import { useEffect, useState } from 'react';
 import { HiArrowDownTray, HiArrowRight } from 'react-icons/hi2';
 import { FaGithub, FaPython, FaDatabase } from 'react-icons/fa';
 import { SiDjango, SiFastapi, SiReact, SiTailwindcss } from 'react-icons/si';
 import { usePortfolioData } from '../context/usePortfolioData';
+import { cloudinaryUrl, IMAGE_SIZES } from '../utils/cloudinary';
 import { getDownloadUrl } from '../services/api';
 
 const containerVariants = {
@@ -52,7 +53,7 @@ function RotatingRole({ phrases }) {
   }, [phrases.length]);
 
   return (
-    <motion.span
+    <m.span
       key={`${activeIndex}-${phrases[activeIndex]}`}
       initial={{ opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
@@ -60,14 +61,15 @@ function RotatingRole({ phrases }) {
       className="inline-block"
     >
       {phrases[activeIndex]}
-    </motion.span>
+    </m.span>
   );
 }
 
 export default function Hero() {
   const { portfolioData, loading } = usePortfolioData();
   const profileImgRaw = portfolioData.profile?.profileImage;
-  const profileImage = (typeof profileImgRaw === 'object' ? profileImgRaw?.secure_url || profileImgRaw?.url : profileImgRaw) || '/profile.png';
+  const profileImageRaw = (typeof profileImgRaw === 'object' ? profileImgRaw?.secure_url || profileImgRaw?.url : profileImgRaw) || '/profile.png';
+  const profileImage = cloudinaryUrl(profileImageRaw, { width: IMAGE_SIZES.heroPortrait, crop: 'fill', gravity: 'north' });
   const githubSocial = portfolioData.socials.find((social) => social.id === 'github' || social.icon === 'FaGithub');
   const heroTitle = portfolioData.role || FALLBACK_HERO_TITLE;
   const heroDescription = portfolioData.heroDescription || FALLBACK_HERO_DESCRIPTION;
@@ -100,36 +102,36 @@ export default function Hero() {
       <div className="hero-content container-custom relative z-10 pb-16 sm:pb-20">
         <div className="flex flex-col items-center gap-12 lg:flex-row lg:items-center lg:gap-16 xl:gap-20">
           {/* Text Content */}
-          <motion.div
+          <m.div
             className="w-full min-w-0 flex-1 overflow-hidden text-center lg:text-left"
             variants={containerVariants}
             initial="hidden"
             animate="visible"
           >
-            <motion.h1 variants={itemVariants} className="mb-2 break-words font-display text-[clamp(1.5rem,5vw,2.25rem)] font-bold leading-tight text-[#0F172A]">
+            <m.h1 variants={itemVariants} className="mb-2 break-words font-display text-[clamp(1.5rem,5vw,2.25rem)] font-bold leading-tight text-[#0F172A]">
               {portfolioData.name}
-            </motion.h1>
+            </m.h1>
 
-            <motion.h2 variants={itemVariants} className="mb-5 break-words font-display text-[clamp(1.75rem,6vw,3rem)] font-extrabold leading-[1.05] tracking-tight text-gradient">
+            <m.h2 variants={itemVariants} className="mb-5 break-words font-display text-[clamp(1.75rem,6vw,3rem)] font-extrabold leading-[1.05] tracking-tight text-gradient">
               {heroTitle}
-            </motion.h2>
+            </m.h2>
 
-            <motion.p
+            <m.p
               variants={itemVariants}
               className="text-[#64748B] text-base md:text-lg leading-relaxed max-w-lg mx-auto lg:mx-0 mb-4"
             >
               {heroDescription}
-            </motion.p>
+            </m.p>
 
-            <motion.div
+            <m.div
               variants={itemVariants}
               className="mb-8 min-h-6 max-w-full break-words font-display text-sm font-semibold text-[#36454F] sm:text-base [&_span]:whitespace-normal"
             >
               <RotatingRole phrases={capabilityPhrases} />
-            </motion.div>
+            </m.div>
 
             {/* CTA Buttons */}
-            <motion.div
+            <m.div
               variants={itemVariants}
               className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-4 justify-center lg:justify-start [&>a.btn-primary]:w-full [&>a.btn-primary]:sm:w-auto"
             >
@@ -163,10 +165,10 @@ export default function Hero() {
                   <FaGithub className="w-5 h-5" />
                 </a>
               )}
-            </motion.div>
+            </m.div>
 
             {/* Capability indicators */}
-            <motion.div
+            <m.div
               variants={itemVariants}
               className="mt-8 flex flex-wrap items-center justify-center gap-2 lg:justify-start"
             >
@@ -178,11 +180,11 @@ export default function Hero() {
                   {label}
                 </span>
               ))}
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
 
           {/* Profile + Tech Stack */}
-          <motion.div
+          <m.div
             className="flex flex-shrink-0 flex-col items-center gap-8"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -197,10 +199,14 @@ export default function Hero() {
                   className="w-full h-full rounded-full object-cover object-top"
                   width={280}
                   height={280}
+                  // This is the largest above-the-fold image and almost certainly the LCP element,
+                  // so it must not queue behind lazy images further down the page.
+                  fetchPriority="high"
+                  decoding="async"
                   onError={(event) => { event.currentTarget.src = '/profile.png'; }}
                 />
               </div>
-              {portfolioData.profile?.availability && <motion.div
+              {portfolioData.profile?.availability && <m.div
                 className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2
                   bg-[#F8FAFC] border border-[#E2E8F0]/30 rounded-full px-4 py-2 shadow-card whitespace-nowrap"
                 initial={{ opacity: 0, y: 10 }}
@@ -209,12 +215,12 @@ export default function Hero() {
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span className="text-xs text-[#64748B] font-medium">{portfolioData.profile.availability}</span>
-              </motion.div>
+              </m.div>
               }
             </div>
 
             {/* Core stack — static, uncluttered grid */}
-            <motion.div
+            <m.div
               className="grid grid-cols-2 gap-2.5 min-[375px]:grid-cols-3 sm:gap-3"
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
@@ -230,13 +236,13 @@ export default function Hero() {
                   <span className="text-center text-[10px] font-semibold leading-tight text-[#334155]">{name}</span>
                 </div>
               ))}
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         </div>
       </div>
 
       {/* Scroll indicator */}
-      <motion.div
+      <m.div
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -244,13 +250,13 @@ export default function Hero() {
       >
         <span className="text-xs text-[#64748B]">Scroll down</span>
         <div className="w-5 h-9 border border-[#E2E8F0]/40 rounded-full flex items-start justify-center p-1">
-          <motion.div
+          <m.div
             className="w-1 h-2 bg-[#36454F] rounded-full"
             animate={{ y: [0, 16, 0] }}
             transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
           />
         </div>
-      </motion.div>
+      </m.div>
     </section>
   );
 }

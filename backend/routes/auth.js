@@ -310,8 +310,7 @@ router.post('/login', authRateLimit, async (req, res) => {
 // GET /api/auth/me - Get current user (protected)
 router.get('/me', auth, async (req, res) => {
   try {
-    const user = await User.findById(req.userId).select('-password');
-    res.json(user);
+    res.json(req.user);
   } catch (error) {
     console.error('Get user error:', error);
     res.status(500).json({ message: 'Server error' });
@@ -336,10 +335,11 @@ router.get('/me', auth, async (req, res) => {
 // POST /api/auth/logout - Logout current user and clear session
 router.post('/logout', auth, async (req, res) => {
   try {
-    if (req.user) {
-      req.user.activeSessionId = null;
-      req.user.activeSessionExpiresAt = null;
-      await req.user.save();
+    if (req.userId) {
+      await User.updateOne(
+        { _id: req.userId },
+        { $set: { activeSessionId: null, activeSessionExpiresAt: null } }
+      );
     }
     res.json({ message: 'Logged out successfully' });
   } catch (error) {

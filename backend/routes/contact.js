@@ -87,12 +87,10 @@ router.post('/', contactRateLimit, async (req, res) => {
     
     await contactMessage.save();
     
-    console.log('New contact message received:', {
-      name,
-      email,
-      subject,
-      id: contactMessage._id
-    });
+    // Only the id: name, email and subject are submitter-supplied personal data, and logging them
+    // copies that data into the platform's log retention where it is not needed. The message
+    // itself is already in MongoDB and readable from the admin panel.
+    console.log('New contact message received:', contactMessage._id.toString());
     
     res.status(201).json({
       success: true,
@@ -161,13 +159,16 @@ router.get('/', auth, async (req, res) => {
       query.read = read === 'true';
     }
     
-    const messages = await ContactMessage.find(query)
-      .sort({ createdAt: -1 })
-      .limit(safeLimit)
-      .skip(safeSkip);
-    
-    const total = await ContactMessage.countDocuments(query);
-    const unreadCount = await ContactMessage.countDocuments({ read: false });
+    // These three were sequential round trips; they are independent, so issue them together.
+    const [messages, total, unreadCount] = await Promise.all([
+      ContactMessage.find(query)
+        .sort({ createdAt: -1 })
+        .limit(safeLimit)
+        .skip(safeSkip)
+        .lean(),
+      ContactMessage.countDocuments(query),
+      ContactMessage.countDocuments({ read: false }),
+    ]);
     
     res.json({
       success: true,
@@ -217,7 +218,7 @@ router.get('/', auth, async (req, res) => {
 // GET /api/contact/:id - Get single message (protected)
 router.get('/:id', auth, async (req, res) => {
   try {
-    const message = await ContactMessage.findById(req.params.id);
+    const message = await ContactMessage.findById(req.params.id).lean();
     
     if (!message) {
       return res.status(404).json({ 

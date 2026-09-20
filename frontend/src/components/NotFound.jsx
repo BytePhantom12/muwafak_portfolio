@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { HiHome, HiArrowLeft, HiExclamationTriangle } from 'react-icons/hi2';
 import { useEffect, useState } from 'react';
@@ -54,12 +54,12 @@ export default function NotFound() {
         <div className="blob w-[500px] h-[500px] bg-[#E2E8F0] bottom-[-150px] left-[-150px] opacity-[0.1]" />
 
         {/* Scanning lines */}
-        <motion.div
+        <m.div
           className="absolute w-full h-[2px] bg-gradient-to-r from-transparent via-[#36454F] to-transparent opacity-60"
           animate={{ top: ['-10%', '110%'] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
         />
-        <motion.div
+        <m.div
           className="absolute h-full w-[2px] bg-gradient-to-b from-transparent via-[#36454F] to-transparent opacity-40"
           animate={{ left: ['-10%', '110%'] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'linear', delay: 1.5 }}
@@ -69,7 +69,7 @@ export default function NotFound() {
       <div className="container-custom relative z-10">
         <div className="text-center max-w-2xl mx-auto">
           {/* Glitch 404 Text */}
-          <motion.div
+          <m.div
             className="relative mb-8"
             variants={glitchVariants}
             initial="initial"
@@ -91,10 +91,10 @@ export default function NotFound() {
             <div className="absolute -top-4 -right-4 w-8 h-8 border-t-2 border-r-2 border-[#E2E8F0] opacity-60" />
             <div className="absolute -bottom-4 -left-4 w-8 h-8 border-b-2 border-l-2 border-[#E2E8F0] opacity-60" />
             <div className="absolute -bottom-4 -right-4 w-8 h-8 border-b-2 border-r-2 border-[#36454F] opacity-60" />
-          </motion.div>
+          </m.div>
 
           {/* Error Message */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.6 }}
@@ -111,13 +111,13 @@ export default function NotFound() {
               />
 
               <div className="relative z-10">
-                <motion.div
+                <m.div
                   variants={floatingVariants}
                   animate="animate"
                   className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-[#36454F]/20 to-[#C9A227]/10 mb-4 mx-auto"
                 >
                   <HiExclamationTriangle className="w-8 h-8 text-[#36454F]" />
-                </motion.div>
+                </m.div>
 
                 <h2 className="text-2xl md:text-3xl font-bold font-display mb-3">
                   <span className="text-gradient">System Error</span>
@@ -130,10 +130,10 @@ export default function NotFound() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Action Buttons */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.6 }}
@@ -151,10 +151,10 @@ export default function NotFound() {
               <HiArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-200" />
               Go Back
             </button>
-          </motion.div>
+          </m.div>
 
           {/* Tech Status Bar */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.9, duration: 0.6 }}
@@ -181,12 +181,12 @@ export default function NotFound() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </div>
 
       {/* Floating tech elements */}
-      <motion.div
+      <m.div
         className="absolute top-20 left-10 w-4 h-4 border border-[#36454F]/30 rotate-45"
         animate={{
           rotate: [45, 225, 45],
@@ -195,7 +195,7 @@ export default function NotFound() {
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      <motion.div
+      <m.div
         className="absolute bottom-32 right-16 w-6 h-6 border border-[#E2E8F0]/40"
         animate={{
           rotate: [0, 360],
@@ -204,7 +204,7 @@ export default function NotFound() {
         transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
       />
 
-      <motion.div
+      <m.div
         className="absolute top-1/3 right-20 w-2 h-2 bg-[#36454F] rounded-full"
         animate={{
           scale: [1, 1.5, 1],

@@ -1,10 +1,11 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { HiCheckBadge } from 'react-icons/hi2';
 import { Target, GraduationCap, MapPin, CircleCheck, Languages } from 'lucide-react';
 import { Link } from 'react-scroll';
 import { usePortfolioData } from '../context/usePortfolioData';
+import { cloudinaryUrl, IMAGE_SIZES } from '../utils/cloudinary';
 
 const FACT_ICONS = {
   Focus: Target,
@@ -20,7 +21,8 @@ export default function About() {
   const { portfolioData } = usePortfolioData();
   const { about } = portfolioData;
   const profileImgRaw = portfolioData.profile?.profileImage;
-  const profileImage = (typeof profileImgRaw === 'object' ? profileImgRaw?.secure_url || profileImgRaw?.url : profileImgRaw) || '/profile.png';
+  const profileImageRaw = (typeof profileImgRaw === 'object' ? profileImgRaw?.secure_url || profileImgRaw?.url : profileImgRaw) || '/profile.png';
+  const profileImage = cloudinaryUrl(profileImageRaw, { width: IMAGE_SIZES.aboutPortrait, crop: 'fill', gravity: 'north' });
 
   const facts = [
     { label: 'Focus', value: about.role },
@@ -42,7 +44,7 @@ export default function About() {
 
       <div className="container-custom relative z-10" ref={ref}>
         {/* Section Header */}
-        <motion.div
+        <m.div
           className="mb-10 text-center sm:mb-14 lg:mb-16"
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -54,12 +56,12 @@ export default function About() {
           <p className="section-subtitle">
             The path from hands-on IT support to data-driven software.
           </p>
-        </motion.div>
+        </m.div>
 
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-20">
 
           {/* Left Column: Text & Content */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: -50 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.7, delay: 0.3 }}
@@ -81,7 +83,7 @@ export default function About() {
             {/* Highlights */}
             <div className="space-y-3 mb-8">
               {about.highlights.map((item, i) => (
-                <motion.div
+                <m.div
                   key={i}
                   className="flex items-start gap-3"
                   initial={{ opacity: 0, x: 20 }}
@@ -90,7 +92,7 @@ export default function About() {
                 >
                   <HiCheckBadge className="w-5 h-5 text-[#36454F] flex-shrink-0 mt-0.5" />
                   <span className="text-[#0F172A] text-sm">{item}</span>
-                </motion.div>
+                </m.div>
               ))}
             </div>
 
@@ -120,10 +122,10 @@ export default function About() {
                 <button id="about-projects-btn" className="btn-outline">View Projects</button>
               </Link>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Right Column: Image Side */}
-          <motion.div
+          <m.div
             className="relative flex justify-center lg:justify-end"
             initial={{ opacity: 0, x: 50 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
@@ -144,6 +146,8 @@ export default function About() {
                     style={{ minHeight: 'min(400px, 110vw)', objectPosition: 'top center' }}
                     width={360}
                     height={400}
+                    loading="lazy"
+                    decoding="async"
                     onError={(event) => { event.currentTarget.src = '/profile.png'; }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#FFFFFF]/80 via-[#FFFFFF]/20 to-transparent pointer-events-none" />
@@ -151,7 +155,7 @@ export default function About() {
               </div>
 
               {/* Floating card - Experience */}
-              <motion.div
+              <m.div
                 className="absolute -bottom-4 right-0 hidden glass-card px-5 py-4 rounded-2xl shadow-[0_0_30px_rgba(0,0,0,0.1)] z-20 border border-[#E2E8F0]/30 sm:block sm:-right-6"
                 initial={{ opacity: 0, y: 20 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -159,10 +163,10 @@ export default function About() {
               >
                 <span className="text-2xl font-bold font-display text-gradient block">{about.yearsOfExperience}+</span>
                 <span className="text-xs text-[#64748B]">Year of Experience</span>
-              </motion.div>
+              </m.div>
 
               {/* Floating card - Projects */}
-              <motion.div
+              <m.div
                 className="absolute -top-6 -left-6 hidden glass-card px-5 py-4 rounded-2xl shadow-[0_0_30px_rgba(0,0,0,0.1)] z-20 border border-[#E2E8F0]/30 sm:block"
                 initial={{ opacity: 0, y: -20 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -170,10 +174,10 @@ export default function About() {
               >
                 <span className="text-2xl font-bold font-display text-gradient block">{portfolioData.projects.length}</span>
                 <span className="text-xs text-[#64748B]">Projects Done</span>
-              </motion.div>
+              </m.div>
 
             </div>
-          </motion.div>
+          </m.div>
 
         </div>
       </div>

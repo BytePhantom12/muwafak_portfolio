@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-scroll';
 import { Link as RouterLink } from 'react-router-dom';
 import { HiMenuAlt3, HiX } from 'react-icons/hi';
@@ -49,7 +49,7 @@ export default function Navbar() {
 
   return (
     <>
-      <motion.nav
+      <m.nav
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -61,24 +61,24 @@ export default function Navbar() {
         <div className="container-custom">
           <div className="flex items-center justify-between h-16 md:h-20">
             {/* Logo */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
               className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden lg:flex-none"
             >
-              <div className="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-[#36454F] to-[#242E35] flex items-center justify-center shadow-[0_0_15px_rgba(54, 69, 79,0.25)]">
+              <div className="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-[#36454F] to-[#242E35] flex items-center justify-center shadow-[0_0_15px_rgba(54,69,79,0.25)]">
                 <span className="text-[#C9A227] font-bold text-sm font-display">{firstName.charAt(0)}</span>
               </div>
               <span className="truncate text-[#0F172A] font-display font-extrabold text-lg sm:text-xl lg:text-2xl">
                 <span className="font-extrabold text-[#0F172A]">{firstName}</span>
               </span>
-            </motion.div>
+            </m.div>
 
             {/* Desktop Nav */}
             <div className="hidden lg:flex items-center gap-8">
               {navLinks.map((link, i) => (
-                <motion.div
+                <m.div
                   key={link.to}
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -96,12 +96,12 @@ export default function Navbar() {
                   >
                     {link.label}
                   </Link>
-                </motion.div>
+                </m.div>
               ))}
             </div>
 
             {/* CTA Button */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.5 }}
@@ -109,7 +109,7 @@ export default function Navbar() {
             >
               <RouterLink
                 to="/admin"
-                className="p-2.5 rounded-xl glass-card text-[#64748B] hover:text-[#36454F] hover:border-[#36454F]/30 hover:shadow-[0_0_15px_rgba(54, 69, 79,0.1)] transition-all duration-300"
+                className="p-2.5 rounded-xl glass-card text-[#64748B] hover:text-[#36454F] hover:border-[#36454F]/30 hover:shadow-[0_0_15px_rgba(54,69,79,0.1)] transition-all duration-300"
                 title="Admin Panel"
               >
                 <HiCog6Tooth className="w-4 h-4" />
@@ -123,7 +123,7 @@ export default function Navbar() {
                 <HiArrowDownTray className="w-4 h-4" />
                 Download CV
               </a>}
-            </motion.div>
+            </m.div>
 
             {/* Hamburger */}
             <button
@@ -138,7 +138,7 @@ export default function Navbar() {
             </button>
           </div>
         </div>
-      </motion.nav>
+      </m.nav>
 
       {menuOpen && (
         <button
@@ -152,7 +152,7 @@ export default function Navbar() {
       {/* Mobile Menu */}
       <AnimatePresence>
         {menuOpen && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -20, height: 0 }}
             animate={{ opacity: 1, y: 0, height: 'auto' }}
             exit={{ opacity: 0, y: -20, height: 0 }}
@@ -162,7 +162,7 @@ export default function Navbar() {
           >
             <div className="container-custom py-6 flex flex-col gap-4">
               {navLinks.map((link, i) => (
-                <motion.div
+                <m.div
                   key={link.to}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -180,9 +180,9 @@ export default function Navbar() {
                   >
                     {link.label}
                   </Link>
-                </motion.div>
+                </m.div>
               ))}
-              <motion.div
+              <m.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
@@ -200,9 +200,9 @@ export default function Navbar() {
                   <HiArrowDownTray className="w-4 h-4" />
                   Download CV
                 </a>}
-              </motion.div>
+              </m.div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>

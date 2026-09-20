@@ -46,6 +46,8 @@ const contactMessageSchema = new mongoose.Schema({
 
 // Index for faster queries
 contactMessageSchema.index({ createdAt: -1 });
-contactMessageSchema.index({ read: 1 });
+// The admin list filters on `read` and sorts by `createdAt`; a compound index serves both the
+// filter and the sort from one index instead of sorting matched documents in memory.
+contactMessageSchema.index({ read: 1, createdAt: -1 });
 
 module.exports = mongoose.model('ContactMessage', contactMessageSchema);

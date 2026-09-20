@@ -4,6 +4,8 @@ const router = express.Router();
 const Portfolio = require('../models/Portfolio');
 const auth = require('../middleware/auth');
 const { cloudinary, deleteFromCloudinary } = require('../config/cloudinary');
+const crypto = require('crypto');
+const { getCached, setCached, invalidateCache, TTL_MS } = require('../config/portfolioCache');
 
 const EDITABLE_SECTIONS = new Set([
   'profile', 'about', 'skills', 'education', 'experience', 'projects',
@@ -57,29 +59,69 @@ router.param('id', (req, res, next, id) => {
  *       "500":
  *         description: Server error
  */
+const MAX_AGE_SECONDS = Math.floor(TTL_MS / 1000);
+
+// Serves the cached copy when one is warm, otherwise reads MongoDB and caches the result.
+// `skipCache` is how the admin panel forces a read-through straight after saving an edit.
+const loadPortfolioPayload = async (skipCache = false) => {
+  const hit = skipCache ? null : getCached();
+  if (hit) return hit;
+
+  // lean() skips Mongoose document hydration. This document nests skills, projects, experience,
+  // education and certifications, so hydrating every subdocument is the bulk of the request time
+  // and buys nothing here — the handler only serializes the result.
+  let portfolio = await Portfolio.findOne().lean();
+
+  if (!portfolio) {
+    // No portfolio document yet — create an empty one. MongoDB is the only
+    // source of truth; real content is entered through /admin.
+    portfolio = (await new Portfolio().save()).toObject();
+  }
+
+  const payload = JSON.stringify(portfolio);
+  const etag = `W/"${crypto.createHash('sha1').update(payload).digest('base64')}"`;
+  setCached(payload, etag);
+  return { payload, etag };
+};
+
 // GET /api/portfolio - Get portfolio data
 router.get('/', async (req, res) => {
   try {
-    let portfolio = await Portfolio.findOne();
+    // The admin panel appends ?fresh=1 after a save so it never reads its own stale write.
+    const bypassCache = req.query.fresh !== undefined;
+    const { payload, etag } = await loadPortfolioPayload(bypassCache);
 
-    if (!portfolio) {
-      // No portfolio document yet — create an empty one. MongoDB is the only
-      // source of truth; real content is entered through /admin.
-      portfolio = new Portfolio();
-      await portfolio.save();
+    res.setHeader('ETag', etag);
+    if (bypassCache) {
+      res.setHeader('Cache-Control', 'no-store');
+    } else {
+      // max-age covers the browser, s-maxage the CDN — a hit at the edge serves the page with no
+      // function invocation and no database round trip at all. stale-while-revalidate lets both
+      // paint instantly from cache while refreshing in the background. Both windows match the
+      // in-process TTL, so every layer goes stale on the same schedule.
+      res.setHeader(
+        'Cache-Control',
+        `public, max-age=${MAX_AGE_SECONDS}, s-maxage=${MAX_AGE_SECONDS}, stale-while-revalidate=300`
+      );
     }
 
-    res.json(portfolio);
+    // The body is unchanged since the client last saw it — send headers only.
+    if (req.headers['if-none-match'] === etag) {
+      return res.status(304).end();
+    }
+
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.send(payload);
   } catch (error) {
     console.error('Error fetching portfolio:', error);
-    res.status(500).json({ message: 'Server error' });
+    return res.status(500).json({ message: 'Server error' });
   }
 });
 
 // GET /api/portfolio/cv/download - Download the current CV with a usable filename
 router.get(['/cv/download', '/cv/download/:downloadName'], async (req, res) => {
   try {
-    const portfolio = await Portfolio.findOne().select('profile.resume profile.name');
+    const portfolio = await Portfolio.findOne().select('profile.resume profile.name').lean();
     const resumeUrl = portfolio?.profile?.resume;
     if (!resumeUrl || typeof resumeUrl !== 'string') {
       return res.status(404).json({ message: 'CV not found' });
@@ -202,6 +244,7 @@ router.put('/', auth, async (req, res) => {
     }
     
     await portfolio.save();
+    invalidateCache();
 
     const newProfileImageId = portfolio.profile?.profileImage?.public_id;
     const oldProfileImageIsShared = oldProfileImageId && portfolio.projects.some(
@@ -276,6 +319,7 @@ router.put('/section/:section', auth, async (req, res) => {
     
     portfolio[section] = updateData;
     await portfolio.save();
+    invalidateCache();
     
     res.json(portfolio);
   } catch (error) {
@@ -321,6 +365,7 @@ router.post('/projects', auth, async (req, res) => {
     
     portfolio.projects.push(projectData);
     await portfolio.save();
+    invalidateCache();
     
     const newProject = portfolio.projects[portfolio.projects.length - 1];
     res.status(201).json({ message: 'Project created successfully', project: newProject, projects: portfolio.projects });
@@ -384,6 +429,7 @@ router.put('/projects/:id', auth, async (req, res) => {
     // Update project fields
     project.set(updatedData);
     await portfolio.save();
+    invalidateCache();
 
     // Delete only after MongoDB safely references the replacement.
     if (oldPublicId && oldPublicId !== newPublicId && !oldImageIsShared) {
@@ -445,6 +491,7 @@ router.delete('/projects/:id', auth, async (req, res) => {
     // Remove subdocument
     project.deleteOne();
     await portfolio.save();
+    invalidateCache();
 
     if (publicId && !imageIsShared) {
       try {

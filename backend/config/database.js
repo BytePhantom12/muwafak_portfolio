@@ -14,6 +14,15 @@ const connectDB = async () => {
     connectionPromise = mongoose.connect(mongoUri, {
       dbName: databaseName,
       serverSelectionTimeoutMS: 5000,
+      // Serverless invocations are single-request; a large pool just costs handshakes.
+      maxPoolSize: 10,
+      minPoolSize: 0,
+      // Keep sockets warm between invocations so a warm instance skips the TCP/TLS handshake.
+      maxIdleTimeMS: 60000,
+      // zlib ships with Node, so this needs no optional native dependency. Portfolio documents
+      // are mostly repeated keys and URLs, which compress well over the wire from Atlas.
+      compressors: ['zlib'],
+      zlibCompressionLevel: 6,
     }).catch((error) => {
       connectionPromise = null;
       throw error;

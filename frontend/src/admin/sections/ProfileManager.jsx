@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { HiPencil, HiCheck, HiXMark, HiPlus, HiTrash, HiEye } from 'react-icons/hi2';
 import { portfolioAPI, uploadAPI, resolveBackendUrl } from '../../services/api';
+import { cloudinaryUrl, IMAGE_SIZES } from '../../utils/cloudinary';
 import { usePortfolioData } from '../../context/usePortfolioData';
 import Modal from '../../components/Modal';
 import FileUpload from '../../components/FileUpload';
@@ -181,9 +182,10 @@ export default function ProfileManager() {
     const url = typeof urlValue === 'object' ? (urlValue.secure_url || urlValue.url || urlValue.secureUrl) : urlValue;
     if (!url) return null;
     
-    // If it's already a full URL (Cloudinary or external), return as is
+    // If it's already a full URL (Cloudinary or external), return as is — scaled down for the
+    // preview thumbnail, which is only 96px.
     if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
+      return cloudinaryUrl(url, { width: IMAGE_SIZES.adminThumb, crop: 'limit' });
     }
     
     // Legacy local uploads - convert to backend URL

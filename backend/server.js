@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const compression = require('compression');
 const path = require('path');
 require('dotenv').config();
 const { connectDB, requireDatabase } = require('./config/database');
@@ -8,39 +9,56 @@ const { connectDB, requireDatabase } = require('./config/database');
 const app = express();
 app.set('trust proxy', 1);
 
-const swaggerUi = require("swagger-ui-express");
-const swaggerJsdoc = require("swagger-jsdoc");
+// Swagger is built lazily: swaggerJsdoc() globs and parses every route file, which is pure
+// cold-start cost on a serverless invocation that will never serve /docs.
+let swaggerHandlers = null;
+const getSwaggerHandlers = () => {
+  if (!swaggerHandlers) {
+    const swaggerUi = require("swagger-ui-express");
+    const swaggerJsdoc = require("swagger-jsdoc");
 
-const options = {
-  definition: {
-    openapi: "3.0.0",
-    info: {
-      title: "Portfolio API",
-      version: "1.0.0",
-      description: "REST API for the MUWAFAK portfolio backend, including authentication, portfolio content, contact messages, and file uploads.",
-    },
-    servers: [
-      {
-        url: "http://localhost:5000",
-        description: "Local development server",
-      },
-    ],
-    components: {
-      securitySchemes: {
-        bearerAuth: {
-          type: "http",
-          scheme: "bearer",
-          bearerFormat: "JWT",
+    const options = {
+      definition: {
+        openapi: "3.0.0",
+        info: {
+          title: "Portfolio API",
+          version: "1.0.0",
+          description: "REST API for the MUWAFAK portfolio backend, including authentication, portfolio content, contact messages, and file uploads.",
+        },
+        servers: [
+          {
+            url: "http://localhost:5000",
+            description: "Local development server",
+          },
+        ],
+        components: {
+          securitySchemes: {
+            bearerAuth: {
+              type: "http",
+              scheme: "bearer",
+              bearerFormat: "JWT",
+            },
+          },
         },
       },
-    },
-  },
-  apis: [path.join(__dirname, 'routes', '*.js').replace(/\\/g, '/')],
+      apis: [path.join(__dirname, 'routes', '*.js').split(path.sep).join('/')],
+    };
+
+    swaggerHandlers = { serve: swaggerUi.serve, setup: swaggerUi.setup(swaggerJsdoc(options)) };
+  }
+  return swaggerHandlers;
 };
 
-const specs = swaggerJsdoc(options);
-
-app.use("/docs", swaggerUi.serve, swaggerUi.setup(specs));
+app.use('/docs', (req, res, next) => {
+  const { serve, setup } = getSwaggerHandlers();
+  let index = 0;
+  const runNext = (error) => {
+    if (error) return next(error);
+    if (index < serve.length) return serve[index++](req, res, runNext);
+    return setup(req, res, next);
+  };
+  return runNext();
+});
 // Middleware
 const allowedOrigins = [
   'https://muwafak-portfolio.vercel.app',
@@ -50,6 +68,7 @@ const allowedOrigins = [
   ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim()) : []),
 ];
 
+app.use(compression());
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)

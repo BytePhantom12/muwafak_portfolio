@@ -33,7 +33,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#36454F] to-[#242E35] flex items-center justify-center shadow-[0_0_15px_rgba(54, 69, 79,0.2)]">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#36454F] to-[#242E35] flex items-center justify-center shadow-[0_0_15px_rgba(54,69,79,0.2)]">
                 <span className="text-[#C9A227] font-bold font-display">{firstName.charAt(0)}</span>
               </div>
               <span className="text-[#0F172A] font-display font-extrabold text-xl">

@@ -1,6 +1,7 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { HiCheckBadge, HiArrowTopRightOnSquare } from 'react-icons/hi2';
 import { usePortfolioData } from '../context/usePortfolioData';
+import { cloudinaryUrl, IMAGE_SIZES } from '../utils/cloudinary';
 
 const formatDate = (value) => {
   if (!value) return null;
@@ -11,10 +12,11 @@ const formatDate = (value) => {
 function CertificationCard({ cert, index }) {
   const issueDate = formatDate(cert.issueDate);
   const skills = Array.isArray(cert.skills) ? cert.skills.slice(0, 5).filter(Boolean) : [];
-  const logo = cert.image?.secure_url || cert.image?.url || null;
+  const logoRaw = cert.image?.secure_url || cert.image?.url || null;
+  const logo = cloudinaryUrl(logoRaw, { width: IMAGE_SIZES.certLogo, crop: 'fill' });
 
   return (
-    <motion.article
+    <m.article
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
@@ -29,6 +31,8 @@ function CertificationCard({ cert, index }) {
             aria-hidden="true"
             loading="lazy"
             decoding="async"
+            width={44}
+            height={44}
             className="h-11 w-11 shrink-0 rounded-xl object-cover"
           />
         ) : (
@@ -67,7 +71,7 @@ function CertificationCard({ cert, index }) {
           <HiArrowTopRightOnSquare className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       )}
-    </motion.article>
+    </m.article>
   );
 }
 

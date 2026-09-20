@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { HiXMark } from 'react-icons/hi2';
 
 export default function Modal({ isOpen, onClose, title, children, size = 'md' }) {
@@ -34,7 +34,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' })
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
           {/* Backdrop */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -44,7 +44,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' })
           />
           
           {/* Modal */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -72,7 +72,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' })
             <div className="space-y-6">
               {children}
             </div>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>

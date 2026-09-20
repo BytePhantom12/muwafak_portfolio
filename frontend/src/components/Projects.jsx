@@ -1,11 +1,11 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { useInView } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { FaGithub } from 'react-icons/fa';
 import { HiArrowTopRightOnSquare, HiChartBarSquare, HiServerStack, HiSquares2X2 } from 'react-icons/hi2';
 import { usePortfolioData } from '../context/usePortfolioData';
 import { PROJECT_CATEGORIES } from '../utils/projectCategory';
 import { resolveBackendUrl } from '../services/api';
+import { cloudinaryUrl, IMAGE_SIZES } from '../utils/cloudinary';
 
 const FILTERS = ['All', ...PROJECT_CATEGORIES];
 
@@ -37,11 +37,13 @@ const getHighlights = (features = []) => {
 };
 
 // Helper function to get image URL
-const getImageUrl = (imagePath) => {
+const getImageUrl = (imagePath, width = IMAGE_SIZES.projectCard) => {
   if (!imagePath) return null;
   const url = typeof imagePath === 'object' ? (imagePath.secure_url || imagePath.url || imagePath.secureUrl) : imagePath;
   if (!url) return null;
-  if (url.startsWith('http')) return url;
+  // Cards and the modal both crop to a fixed box from the top, so request that crop from
+  // Cloudinary rather than downloading the full-size original and letting CSS discard it.
+  if (url.startsWith('http')) return cloudinaryUrl(url, { width, crop: 'fill', gravity: 'north' });
   if (url.startsWith('/uploads')) {
     return resolveBackendUrl(url);
   }
@@ -59,12 +61,12 @@ function ProjectSlideshow({ images, title, hovered }) {
     return () => clearInterval(timer);
   }, [images.length]);
 
-  const currentImageUrl = getImageUrl(images[currentIndex]);
+  const currentImageUrl = getImageUrl(images[currentIndex], IMAGE_SIZES.projectCard);
 
   return (
     <div className="relative w-full h-full overflow-hidden">
       <AnimatePresence mode="wait">
-        <motion.img
+        <m.img
           key={currentIndex}
           src={currentImageUrl}
           alt={`${title} - slide ${currentIndex + 1}`}
@@ -191,9 +193,10 @@ function ProjectLinks({ project, compact = false }) {
 }
 
 function ProjectMedia({ project, hovered = false, modal = false }) {
+  const width = modal ? IMAGE_SIZES.projectModal : IMAGE_SIZES.projectCard;
   const imageSrc = project.image
-    ? getImageUrl(project.image)
-    : (Array.isArray(project.images) && project.images.length > 0 ? getImageUrl(project.images[0]) : null);
+    ? getImageUrl(project.image, width)
+    : (Array.isArray(project.images) && project.images.length > 0 ? getImageUrl(project.images[0], width) : null);
   const imageClassName = `w-full object-cover object-top ${modal ? 'max-h-[22rem]' : 'h-full'}`;
 
   if (Array.isArray(project.images) && project.images.length > 0 && !modal) {
@@ -201,7 +204,19 @@ function ProjectMedia({ project, hovered = false, modal = false }) {
   }
 
   if (imageSrc) {
-    return <img src={imageSrc} alt={project.title} className={imageClassName} loading={modal ? 'eager' : 'lazy'} decoding="async" />;
+    return (
+      <img
+        src={imageSrc}
+        alt={project.title}
+        className={imageClassName}
+        loading={modal ? 'eager' : 'lazy'}
+        decoding="async"
+        // Intrinsic size lets the browser reserve the box before the image lands, so the card
+        // does not reflow as screenshots arrive.
+        width={modal ? 880 : 600}
+        height={modal ? 495 : 338}
+      />
+    );
   }
 
   return <ProjectImagePlaceholder category={project.category} />;
@@ -305,7 +320,7 @@ function ProjectCard({ project, index, onReadMore }) {
   const hiddenTagCount = allTags.length - visibleTags.length;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -381,13 +396,13 @@ function ProjectCard({ project, index, onReadMore }) {
           )}
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
 export default function Projects() {
-  const ref = useRef(null);
-  const _isInView = useInView(ref, { once: true, margin: '-100px' });
+  // A useInView subscription used to live here whose result was never read — it registered an
+  // IntersectionObserver and re-rendered this whole section when it fired, for nothing.
   const { portfolioData, loading } = usePortfolioData();
   const githubUrl = portfolioData.socials.find((social) => social.icon === 'FaGithub')?.href;
   const [activeFilter, setActiveFilter] = useState('All');
@@ -400,9 +415,12 @@ export default function Projects() {
     });
   }, [portfolioData.projects]);
 
-  const visibleProjects = activeFilter === 'All'
-    ? sortedProjects
-    : sortedProjects.filter((project) => project.category === activeFilter);
+  const visibleProjects = useMemo(
+    () => (activeFilter === 'All'
+      ? sortedProjects
+      : sortedProjects.filter((project) => project.category === activeFilter)),
+    [sortedProjects, activeFilter]
+  );
 
   if (loading) {
     return (
@@ -423,9 +441,9 @@ export default function Projects() {
       <div className="blob w-[500px] h-[500px] bg-[#36454F] top-1/2 right-0 opacity-[0.05] -translate-y-1/2" />
       <div className="blob w-[400px] h-[400px] bg-[#E2E8F0] bottom-0 left-1/4 opacity-[0.08]" />
 
-      <div className="container-custom relative z-10" ref={ref}>
+      <div className="container-custom relative z-10">
         {/* Header */}
-        <motion.div
+        <m.div
           className="mb-10 text-left sm:mb-14 lg:mb-16"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -438,7 +456,7 @@ export default function Projects() {
           <p className="section-subtitle mx-0">
             A selection of my Data Analytics and Backend work, alongside full-stack builds
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Category Filters */}
         <div role="group" aria-label="Filter projects by category" className="mb-8 flex flex-wrap gap-2 sm:mb-10">
@@ -451,7 +469,7 @@ export default function Projects() {
                 aria-pressed={isActive}
                 onClick={() => setActiveFilter(filter)}
                 className={`rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-300 ${isActive
-                    ? 'border-[#36454F] bg-[#36454F] text-white shadow-[0_4px_14px_rgba(54, 69, 79,0.25)]'
+                    ? 'border-[#36454F] bg-[#36454F] text-white shadow-[0_4px_14px_rgba(54,69,79,0.25)]'
                     : 'border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#36454F]/40 hover:text-[#36454F]'
                   }`}
               >
@@ -473,7 +491,7 @@ export default function Projects() {
         )}
 
         {/* View More CTA */}
-        {githubUrl && <motion.div
+        {githubUrl && <m.div
           className="flex justify-center mt-12"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -489,7 +507,7 @@ export default function Projects() {
             <FaGithub className="w-5 h-5" />
             View more on GitHub
           </a>
-        </motion.div>}
+        </m.div>}
       </div>
       {selectedProject && <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />}
     </section>

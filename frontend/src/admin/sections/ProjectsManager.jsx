@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { HiPlus, HiPencil, HiTrash, HiCheck, HiXMark, HiEye } from 'react-icons/hi2';
 import { portfolioAPI, uploadAPI, resolveBackendUrl } from '../../services/api';
+import { cloudinaryUrl, IMAGE_SIZES } from '../../utils/cloudinary';
 import { usePortfolioData } from '../../context/usePortfolioData';
 import { PROJECT_CATEGORIES } from '../../utils/projectCategory';
 import Modal from '../../components/Modal';
@@ -17,7 +18,8 @@ const getImageUrl = (imagePath) => {
     return resolveBackendUrl(url);
   }
 
-  return url;
+  // Admin list previews are thumbnails; no reason to pull the full-size original.
+  return cloudinaryUrl(url, { width: IMAGE_SIZES.adminThumb, crop: 'limit' });
 };
 
 export default function ProjectsManager() {

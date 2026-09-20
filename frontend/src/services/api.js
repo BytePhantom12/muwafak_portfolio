@@ -70,8 +70,13 @@ const handleResponse = async (response) => {
 
 export const portfolioAPI = {
   // Get all portfolio data
-  getPortfolio: async () => {
-    const response = await fetch(`${API_BASE_URL}/portfolio`);
+  // `fresh` bypasses the browser, CDN and server-side caches. Use it right after a write, so the
+  // admin panel never reads back its own stale data; public page loads should leave it off.
+  getPortfolio: async ({ fresh = false } = {}) => {
+    const url = fresh
+      ? `${API_BASE_URL}/portfolio?fresh=1&t=${Date.now()}`
+      : `${API_BASE_URL}/portfolio`;
+    const response = await fetch(url, fresh ? { cache: 'no-store' } : undefined);
     return handleResponse(response);
   },
 

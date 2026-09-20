@@ -324,6 +324,18 @@
   filter: blur(80px);
   opacity: 0.15;
   pointer-events: none;
+  /* A blur this wide is one of the most expensive things a mobile GPU can be asked to rasterize,
+     and there are eleven of them across the page. Containing each one stops it from invalidating
+     the paint of anything around it. */
+  contain: paint;
+}
+
+/* Phones pay the most for a large blur radius and, on a narrow screen, see the least of the
+   effect — the blobs read as a faint wash either way. */
+@media (max-width: 640px) {
+  .blob {
+    filter: blur(40px);
+  }
 }
 
 /* Responsive container */

@@ -1,6 +1,7 @@
 import { FaCode } from 'react-icons/fa';
 import { normalizeSkillItem, isImageUrl } from '../utils/skillUtils';
 import { getIconComponent } from '../utils/iconMap';
+import { cloudinaryUrl, IMAGE_SIZES } from '../utils/cloudinary';
 
 export default function SkillIcon({
   skill,
@@ -16,7 +17,8 @@ export default function SkillIcon({
     if (imageUrl) {
       return (
         <img
-          src={imageUrl}
+          // Skill icons render at ~44px but are uploaded at whatever size the source had.
+          src={cloudinaryUrl(imageUrl, { width: IMAGE_SIZES.skillIcon, crop: 'limit' })}
           alt={normalizedSkill.name}
           className={`${className} ${imageClassName}`.trim()}
           style={style}

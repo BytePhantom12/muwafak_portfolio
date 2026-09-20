@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { LazyMotion, domAnimation, MotionConfig } from 'framer-motion';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -68,10 +69,21 @@ function AppContent() {
 
 export default function App() {
   return (
-    <PortfolioProvider>
-      <Router>
-        <AppContent />
-      </Router>
-    </PortfolioProvider>
+    // Components use the featureless `m` component; LazyMotion supplies only the DOM animation and
+    // gesture features they actually need, instead of framer-motion's full runtime. No layout or
+    // drag animations are used anywhere, so domAnimation is sufficient — `strict` makes any stray
+    // `motion.*` usage fail loudly rather than silently pulling the full bundle back in.
+    <LazyMotion features={domAnimation} strict>
+      {/* The CSS prefers-reduced-motion block in index.css cannot reach these: framer-motion
+          animates via inline styles from JS, so it needs to be told separately. reducedMotion
+          "user" drops transform and layout animations for those users while keeping opacity. */}
+      <MotionConfig reducedMotion="user">
+        <PortfolioProvider>
+          <Router>
+            <AppContent />
+          </Router>
+        </PortfolioProvider>
+      </MotionConfig>
+    </LazyMotion>
   );
 }

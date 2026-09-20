@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import {
   HiUser, HiAcademicCap, HiCodeBracket, HiBriefcase,
   HiRectangleStack, HiEnvelope, HiArrowRightOnRectangle,
@@ -101,7 +101,7 @@ export default function Dashboard({ onLogout }) {
             {/* Go Home Button */}
             <Link
               to="/"
-              className="p-2 sm:px-4 sm:py-2 rounded-xl glass-card text-[#64748B] hover:text-[#36454F] hover:border-[#36454F]/30 hover:shadow-[0_0_15px_rgba(54, 69, 79,0.15)] transition-all duration-300 flex items-center gap-2"
+              className="p-2 sm:px-4 sm:py-2 rounded-xl glass-card text-[#64748B] hover:text-[#36454F] hover:border-[#36454F]/30 hover:shadow-[0_0_15px_rgba(54,69,79,0.15)] transition-all duration-300 flex items-center gap-2"
               title="Go to Homepage"
             >
               <HiHome className="w-4 h-4" />
@@ -188,14 +188,14 @@ export default function Dashboard({ onLogout }) {
         {/* Main Content */}
         <main className={`min-w-0 flex-1 overflow-x-hidden p-3 sm:p-5 lg:p-8 transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-0' : 'lg:ml-0'
           }`}>
-          <motion.div
+          <m.div
             key={activeSection}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
             {renderSection()}
-          </motion.div>
+          </m.div>
         </main>
       </div>
     </div>

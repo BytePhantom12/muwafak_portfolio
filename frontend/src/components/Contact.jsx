@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
 import {
@@ -70,7 +70,7 @@ export default function Contact() {
 
       <div className="container-custom relative z-10" ref={ref}>
         {/* Header */}
-        <motion.div
+        <m.div
           className="text-center mb-16"
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -82,11 +82,11 @@ export default function Contact() {
           <p className="section-subtitle">
             Have an opportunity, project, or collaboration in mind? Feel free to get in touch.
           </p>
-        </motion.div>
+        </m.div>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-5 lg:gap-16">
           {/* Left - Contact Info */}
-          <motion.div
+          <m.div
             className="lg:col-span-2 space-y-6"
             initial={{ opacity: 0, x: -40 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
@@ -95,7 +95,7 @@ export default function Contact() {
             {/* Contact Cards */}
             <div className="space-y-4">
               {contactInfo.map(({ icon: Icon, label, value, href, color }) => (
-                <motion.div
+                <m.div
                   key={label}
                   className="glass-card group flex min-w-0 items-center gap-3 rounded-2xl p-4 transition-all duration-300 hover:border-[#E2E8F0]/60 sm:gap-4"
                   whileHover={{ x: 4 }}
@@ -116,7 +116,7 @@ export default function Contact() {
                       <span className="break-words text-sm font-medium text-[#0F172A]">{value}</span>
                     )}
                   </div>
-                </motion.div>
+                </m.div>
               ))}
             </div>
 
@@ -137,7 +137,7 @@ export default function Contact() {
                       aria-label={label}
                       className="w-11 h-11 flex items-center justify-center rounded-xl glass-card
                         text-[#64748B] hover:text-[#36454F] hover:border-[#36454F]/30
-                        hover:shadow-[0_0_15px_rgba(54, 69, 79,0.1)] transition-all duration-300"
+                        hover:shadow-[0_0_15px_rgba(54,69,79,0.1)] transition-all duration-300"
                     >
                       {Icon && <Icon className="w-4 h-4" />}
                     </a>
@@ -154,10 +154,10 @@ export default function Contact() {
                 <span className="text-sm font-medium text-[#0F172A]">{portfolioData.profile.availability}</span>
               </div>
             )}
-          </motion.div>
+          </m.div>
 
           {/* Right - Contact Form */}
-          <motion.div
+          <m.div
             className="lg:col-span-3"
             initial={{ opacity: 0, x: 40 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
@@ -167,7 +167,7 @@ export default function Contact() {
               <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#36454F]/10 to-[#C9A227]/5 blur-3xl rounded-full" />
 
               {submitted ? (
-                <motion.div
+                <m.div
                   className="flex flex-col items-center justify-center py-16 text-center h-full"
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -182,7 +182,7 @@ export default function Contact() {
                   <button onClick={() => setSubmitted(false)} className="btn-outline py-2.5 px-6 text-sm">
                     Send Another Message
                   </button>
-                </motion.div>
+                </m.div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
                   {submitError && (
@@ -213,7 +213,7 @@ export default function Contact() {
                       className="form-input resize-none" />
                   </div>
                   <button type="submit" disabled={loading}
-                    className="w-full h-14 bg-gradient-to-r from-[#36454F] to-[#242E35] rounded-xl text-white font-semibold flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(54, 69, 79,0.2)] disabled:opacity-70 disabled:cursor-not-allowed transition-all">
+                    className="w-full h-14 bg-gradient-to-r from-[#36454F] to-[#242E35] rounded-xl text-white font-semibold flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(54,69,79,0.2)] disabled:opacity-70 disabled:cursor-not-allowed transition-all">
                     {loading ? (
                       <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     ) : (
@@ -226,7 +226,7 @@ export default function Contact() {
                 </form>
               )}
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </section>

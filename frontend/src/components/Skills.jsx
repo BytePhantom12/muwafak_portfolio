@@ -1,11 +1,11 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { usePortfolioData } from '../context/usePortfolioData';
 import SkillIcon from './SkillIcon';
 
 function CategoryCard({ category, index }) {
   return (
-    <motion.article
+    <m.article
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
@@ -60,7 +60,7 @@ function CategoryCard({ category, index }) {
           </li>
         ))}
       </ul>
-    </motion.article>
+    </m.article>
   );
 }
 
@@ -90,7 +90,7 @@ export default function Skills() {
       <div className="container-custom relative z-10">
 
         {/* Header Section */}
-        <motion.div
+        <m.div
           className="mb-10 max-w-2xl text-left sm:mb-14 lg:mb-16"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -103,7 +103,7 @@ export default function Skills() {
           <p className="section-subtitle mx-0">
             Technologies I use to build, analyze and deploy solutions.
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Category Cards */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">

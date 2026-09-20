@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { HiLockClosed, HiEye, HiEyeSlash, HiHome } from 'react-icons/hi2';
 import { authAPI } from '../services/api';
 
@@ -32,7 +32,7 @@ export default function Login({ onLogin }) {
       {/* Home Button */}
       <a
         href="/"
-        className="touch-target absolute top-4 right-4 px-3 sm:px-4 rounded-xl glass-card text-[#64748B] hover:text-[#36454F] hover:border-[#36454F]/30 hover:shadow-[0_0_15px_rgba(54, 69, 79,0.15)] transition-all duration-300 flex items-center justify-center gap-2 z-20"
+        className="touch-target absolute top-4 right-4 px-3 sm:px-4 rounded-xl glass-card text-[#64748B] hover:text-[#36454F] hover:border-[#36454F]/30 hover:shadow-[0_0_15px_rgba(54,69,79,0.15)] transition-all duration-300 flex items-center justify-center gap-2 z-20"
         title="Go to Homepage"
       >
         <HiHome className="w-4 h-4" />
@@ -46,7 +46,7 @@ export default function Login({ onLogin }) {
         <div className="blob w-[600px] h-[600px] bg-[#E2E8F0] bottom-[-150px] left-[-150px] opacity-10" />
       </div>
 
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
@@ -55,14 +55,14 @@ export default function Login({ onLogin }) {
         <div className="glass-card p-5 sm:p-8 rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.05)]">
           {/* Header */}
           <div className="text-center mb-8">
-            <motion.div
+            <m.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: 'spring' }}
               className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#36454F] to-[#242E35] flex items-center justify-center shadow-neon-both"
             >
               <HiLockClosed className="w-8 h-8 text-[#C9A227]" />
-            </motion.div>
+            </m.div>
             <h1 className="text-3xl font-bold font-display text-gradient mb-2">Admin Panel</h1>
             <p className="text-[#64748B] text-sm">Sign in to manage your portfolio</p>
           </div>
@@ -111,14 +111,14 @@ export default function Login({ onLogin }) {
 
             {/* Error Message */}
             {error && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-700 text-sm"
                 role="alert"
               >
                 {error}
-              </motion.div>
+              </m.div>
             )}
 
             {/* Submit Button */}
@@ -138,7 +138,7 @@ export default function Login({ onLogin }) {
             </button>
           </form>
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

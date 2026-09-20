@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { portfolioAPI } from '../services/api';
 import { groupSkillsByCategory } from '../utils/skillUtils';
 import { normalizeProjectCategory } from '../utils/projectCategory';
@@ -163,16 +163,43 @@ const deepMerge = (target, partial) => {
   }, {});
 };
 
+const SNAPSHOT_KEY = 'portfolio_snapshot';
+// Bump when the transformed shape changes, so a stale snapshot from an older build is discarded
+// rather than rendered against components that no longer understand it.
+const SNAPSHOT_VERSION = 1;
+
+const readSnapshot = () => {
+  try {
+    const raw = localStorage.getItem(SNAPSHOT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const data = parsed?.__v === SNAPSHOT_VERSION ? parsed.data : null;
+    // Guard against a half-written or pre-versioned snapshot.
+    return data && Array.isArray(data.projects) && Array.isArray(data.skillCategories) ? data : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeSnapshot = (data) => {
+  try {
+    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ __v: SNAPSHOT_VERSION, data }));
+  } catch { /* quota or private mode — the snapshot is only an optimization */ }
+};
+
 // Context
 export const PortfolioContext = createContext(null);
 
 export const PortfolioProvider = ({ children }) => {
-  const [portfolioData, setPortfolioData] = useState(EMPTY_PORTFOLIO_DATA);
-  const [loading, setLoading] = useState(true);
+  // Paint from the last known good copy immediately, then revalidate over the network. Without
+  // this, every visit shows loading spinners for a full round trip before any content appears.
+  const [cachedSnapshot] = useState(readSnapshot);
+  const [portfolioData, setPortfolioData] = useState(cachedSnapshot || EMPTY_PORTFOLIO_DATA);
+  const [loading, setLoading] = useState(!cachedSnapshot);
   const [error, setError] = useState(null);
 
   // Broadcast updates across tabs/windows.
-  const broadcastUpdate = (data) => {
+  const broadcastUpdate = useCallback((data) => {
     try {
       if (typeof BroadcastChannel !== 'undefined') {
         const ch = new BroadcastChannel('portfolio_updates');
@@ -184,30 +211,31 @@ export const PortfolioProvider = ({ children }) => {
     } catch (e) {
       console.warn('Broadcast failed', e);
     }
-  };
+  }, []);
 
   // Update local context and broadcast the change
-  const updateLocalPortfolio = (partial) => {
+  const updateLocalPortfolio = useCallback((partial) => {
     setPortfolioData((prev) => {
       const next = deepMerge(prev, partial);
-      try { localStorage.setItem('portfolio_snapshot', JSON.stringify(next)); } catch { }
+      writeSnapshot(next);
       broadcastUpdate(next);
       return next;
     });
-  };
+  }, [broadcastUpdate]);
 
   useEffect(() => {
     const fetchPortfolioData = async () => {
       try {
-        setLoading(true);
         const data = await portfolioAPI.getPortfolio();
         const transformedData = transformPortfolioData(data);
         setPortfolioData(transformedData);
+        writeSnapshot(transformedData);
         setError(null);
       } catch (err) {
         console.error('Error fetching portfolio data:', err);
         setError(err.message);
-        setPortfolioData(EMPTY_PORTFOLIO_DATA);
+        // Keep showing the snapshot if we have one — stale content beats an empty page.
+        if (!cachedSnapshot) setPortfolioData(EMPTY_PORTFOLIO_DATA);
       } finally {
         setLoading(false);
       }
@@ -242,13 +270,16 @@ export const PortfolioProvider = ({ children }) => {
       if (ch) ch.close();
       window.removeEventListener('storage', onStorage);
     };
-  }, []);
+    // cachedSnapshot comes from useState, so its identity is stable and this runs once.
+  }, [cachedSnapshot]);
 
+  // Called by the admin panel after saving, so it must read through every cache layer.
   const refreshPortfolio = useCallback(async () => {
     try {
-      const data = await portfolioAPI.getPortfolio();
+      const data = await portfolioAPI.getPortfolio({ fresh: true });
       const transformedData = transformPortfolioData(data);
       setPortfolioData(transformedData);
+      writeSnapshot(transformedData);
       return transformedData;
     } catch (err) {
       console.error('Error refreshing portfolio:', err);
@@ -256,14 +287,15 @@ export const PortfolioProvider = ({ children }) => {
     }
   }, []);
 
+  // A fresh object literal here would give every consumer a new context value on every provider
+  // render, re-rendering the whole page for an unrelated state change.
+  const value = useMemo(
+    () => ({ portfolioData, loading, error, refreshPortfolio, updateLocalPortfolio }),
+    [portfolioData, loading, error, refreshPortfolio, updateLocalPortfolio]
+  );
+
   return (
-    <PortfolioContext.Provider value={{
-      portfolioData,
-      loading,
-      error,
-      refreshPortfolio,
-      updateLocalPortfolio
-    }}>
+    <PortfolioContext.Provider value={value}>
       {children}
     </PortfolioContext.Provider>
   );

@@ -35,10 +35,18 @@
     <meta name="twitter:description" content="Data Analyst & Backend Developer — building scalable applications and data-driven solutions." />
     <meta name="twitter:image" content="/profile.png" />
     
-    <!-- Fonts -->
+    <!-- The portfolio data fetch and the project images are on the critical path; opening those
+         connections during HTML parse saves a DNS lookup and TLS handshake on each. -->
+    <link rel="preconnect" href="https://muwafak-backend.vercel.app" crossorigin />
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+
+    <!-- Fonts: only the weights the site actually uses. Inter was requesting 300 and 900 and
+         Space Grotesk 400 and 500, none of which appear in any component — four unused font
+         files on every cold load. Space Grotesk tops out at 700, so `font-extrabold` on a
+         display heading is synthesised rather than downloaded. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>
