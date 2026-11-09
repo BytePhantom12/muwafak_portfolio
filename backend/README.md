@@ -11,6 +11,7 @@ A Node.js/Express backend API for managing portfolio data with MongoDB Atlas and
 - CORS enabled for frontend integration
 - Environment-based configuration
 - Automatic image optimization and CDN delivery
+- Structured request timing logs (`event: "http_request"`) with method, path, status, and duration
 
 ## Setup
 
@@ -31,6 +32,8 @@ NODE_ENV=development
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
+WEB3FORMS_ACCESS_KEY=your_web3forms_access_key
+WEB3FORMS_FROM_NAME=Portfolio
 ```
 
 3. Test Cloudinary connection:
@@ -123,6 +126,35 @@ node test-cloudinary.js
 # Test upload endpoint
 node test-upload-endpoint.js
 ```
+
+### Performance instrumentation
+
+Every request emits one structured JSON log entry after the response finishes:
+
+```json
+{
+  "event": "http_request",
+  "method": "GET",
+  "path": "/api/portfolio",
+  "status": 200,
+  "durationMs": 42.31,
+  "cache": "miss",
+  "dbDurationMs": 18.42,
+  "serializationDurationMs": 0.41,
+  "payloadBytes": 18420
+}
+```
+
+The log intentionally excludes query strings, request bodies, authorization headers, and personal
+data. Use the `durationMs` values from production logs to compare endpoint latency before and after
+changes. Portfolio reads include database, serialization, cache, and payload-size measurements.
+Upload and CV-download requests include Cloudinary or upstream external-service duration where
+applicable.
+
+Contact submissions are persisted before the response is returned. Email notification is then
+attempted asynchronously using `WEB3FORMS_ACCESS_KEY`; notification failures are logged separately
+and do not make a successfully persisted contact submission appear unsuccessful. The access key is
+server-only and must not be placed in frontend environment variables.
 
 ### Migration
 If you have existing local files, migrate them to Cloudinary:

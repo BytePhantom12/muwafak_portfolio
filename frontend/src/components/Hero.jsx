@@ -5,7 +5,7 @@ import { HiArrowDownTray, HiArrowRight } from 'react-icons/hi2';
 import { FaGithub, FaPython, FaDatabase } from 'react-icons/fa';
 import { SiDjango, SiFastapi, SiReact, SiTailwindcss } from 'react-icons/si';
 import { usePortfolioData } from '../context/usePortfolioData';
-import { cloudinaryUrl, IMAGE_SIZES } from '../utils/cloudinary';
+import { cloudinaryUrl, cloudinarySrcSet, IMAGE_SIZES } from '../utils/cloudinary';
 import { getDownloadUrl } from '../services/api';
 
 const containerVariants = {
@@ -70,6 +70,11 @@ export default function Hero() {
   const profileImgRaw = portfolioData.profile?.profileImage;
   const profileImageRaw = (typeof profileImgRaw === 'object' ? profileImgRaw?.secure_url || profileImgRaw?.url : profileImgRaw) || '/profile.png';
   const profileImage = cloudinaryUrl(profileImageRaw, { width: IMAGE_SIZES.heroPortrait, crop: 'fill', gravity: 'north' });
+  const profileImageSrcSet = cloudinarySrcSet(profileImageRaw, {
+    widths: [208, 256, 280],
+    crop: 'fill',
+    gravity: 'north',
+  });
   const githubSocial = portfolioData.socials.find((social) => social.id === 'github' || social.icon === 'FaGithub');
   const heroTitle = portfolioData.role || FALLBACK_HERO_TITLE;
   const heroDescription = portfolioData.heroDescription || FALLBACK_HERO_DESCRIPTION;
@@ -195,6 +200,8 @@ export default function Hero() {
               <div className="profile-ring h-52 w-52 sm:h-64 sm:w-64 lg:h-[280px] lg:w-[280px]">
                 <img
                   src={profileImage}
+                  srcSet={profileImageSrcSet}
+                  sizes="(max-width: 639px) 208px, (max-width: 1023px) 256px, 280px"
                   alt={portfolioData.name ? `${portfolioData.name} profile` : 'Portfolio profile'}
                   className="w-full h-full rounded-full object-cover object-top"
                   width={280}

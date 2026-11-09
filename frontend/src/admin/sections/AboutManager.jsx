@@ -23,6 +23,7 @@ export default function AboutManager() {
   });
 
   useEffect(() => {
+    if (showModal) return;
     if (!portfolioData) return;
 
     setFormData({
@@ -38,7 +39,7 @@ export default function AboutManager() {
       highlights: portfolioData.about?.highlights?.length ? portfolioData.about.highlights : [''],
     });
     setLoading(false);
-  }, [portfolioData]);
+  }, [portfolioData, showModal]);
 
   const addHighlight = () => {
     setFormData({ ...formData, highlights: [...formData.highlights, ''] });

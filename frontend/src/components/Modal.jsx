@@ -4,12 +4,15 @@ import { HiXMark } from 'react-icons/hi2';
 
 export default function Modal({ isOpen, onClose, title, children, size = 'md' }) {
   const modalRef = useRef(null);
+  const onCloseRef = useRef(onClose);
   const sizeClasses = {
     sm: 'max-w-md',
     md: 'max-w-xl',
     lg: 'max-w-3xl',
     xl: 'max-w-5xl'
   };
+
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -19,7 +22,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' })
     modalRef.current?.focus();
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -27,7 +30,7 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' })
       window.removeEventListener('keydown', handleKeyDown);
       previousFocus?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return (
     <AnimatePresence>

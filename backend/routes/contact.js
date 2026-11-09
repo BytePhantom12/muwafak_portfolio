@@ -4,6 +4,7 @@ const router = express.Router();
 const ContactMessage = require('../models/ContactMessage');
 const auth = require('../middleware/auth');
 const { createRateLimit } = require('../middleware/rateLimit');
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 
 const contactRateLimit = createRateLimit({
   windowMs: 60 * 60 * 1000,
@@ -11,6 +12,45 @@ const contactRateLimit = createRateLimit({
   message: 'Too many messages submitted. Please try again later.'
 });
 const cleanText = (value) => typeof value === 'string' ? value.trim() : '';
+
+const notifyWeb3Forms = async ({ name, email, subject, message }) => {
+  const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
+  if (!accessKey) return;
+
+  const startedAt = process.hrtime.bigint();
+  try {
+    const response = await fetch(WEB3FORMS_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: accessKey,
+        name,
+        email,
+        subject: `Portfolio Contact: ${subject}`,
+        message,
+        from_name: process.env.WEB3FORMS_FROM_NAME || 'Portfolio',
+      }),
+    });
+
+    console.info(JSON.stringify({
+      event: 'contact_notification',
+      status: response.status,
+      durationMs: Number((Number(process.hrtime.bigint() - startedAt) / 1e6).toFixed(2)),
+    }));
+
+    if (!response.ok) {
+      throw new Error(`Web3Forms returned HTTP ${response.status}`);
+    }
+  } catch (error) {
+    console.error(JSON.stringify({
+      event: 'contact_notification',
+      status: 'failed',
+      durationMs: Number((Number(process.hrtime.bigint() - startedAt) / 1e6).toFixed(2)),
+      message: error.message,
+    }));
+    throw error;
+  }
+};
 
 router.param('id', (req, res, next, id) => {
   if (!mongoose.isValidObjectId(id)) {
@@ -74,6 +114,23 @@ router.post('/', contactRateLimit, async (req, res) => {
         message: 'All fields are required' 
       });
     }
+
+    const duplicateSince = new Date(Date.now() - 5 * 60 * 1000);
+    const duplicate = await ContactMessage.findOne({
+      name,
+      email,
+      subject,
+      message,
+      createdAt: { $gte: duplicateSince },
+    }).select('_id name email createdAt').lean();
+
+    if (duplicate) {
+      return res.status(200).json({
+        success: true,
+        message: 'Message already received',
+        data: duplicate,
+      });
+    }
     
     // Create new contact message
     const contactMessage = new ContactMessage({
@@ -91,6 +148,11 @@ router.post('/', contactRateLimit, async (req, res) => {
     // copies that data into the platform's log retention where it is not needed. The message
     // itself is already in MongoDB and readable from the admin panel.
     console.log('New contact message received:', contactMessage._id.toString());
+    setImmediate(() => {
+      notifyWeb3Forms({ name, email, subject, message }).catch((error) => {
+        console.error('Contact notification failed:', error.message);
+      });
+    });
     
     res.status(201).json({
       success: true,

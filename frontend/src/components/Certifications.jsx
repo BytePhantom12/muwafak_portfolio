@@ -1,7 +1,7 @@
 import { m } from 'framer-motion';
 import { HiCheckBadge, HiArrowTopRightOnSquare } from 'react-icons/hi2';
 import { usePortfolioData } from '../context/usePortfolioData';
-import { cloudinaryUrl, IMAGE_SIZES } from '../utils/cloudinary';
+import { cloudinaryUrl, cloudinarySrcSet, IMAGE_SIZES } from '../utils/cloudinary';
 
 const formatDate = (value) => {
   if (!value) return null;
@@ -27,6 +27,8 @@ function CertificationCard({ cert, index }) {
         {logo ? (
           <img
             src={logo}
+            srcSet={cloudinarySrcSet(logoRaw, { widths: [32, 44], crop: 'fill' })}
+            sizes="44px"
             alt=""
             aria-hidden="true"
             loading="lazy"

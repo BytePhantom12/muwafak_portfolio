@@ -17,7 +17,7 @@ const auth = async (req, res, next) => {
     // Runs on every protected request. lean() plus an explicit projection avoids hydrating a
     // full Mongoose document just to read four session fields.
     const user = await User.findById(decoded.userId)
-      .select('name email role status activeSessionId activeSessionExpiresAt')
+      .select('name email role status createdAt updatedAt activeSessionId activeSessionExpiresAt')
       .lean();
     
     if (!user) {
@@ -47,7 +47,10 @@ const auth = async (req, res, next) => {
     }
     
     req.userId = decoded.userId;
-    req.user = user;
+    // Keep session identifiers available for authorization above, but never expose them through
+    // the authenticated-user response consumed by the frontend.
+    const { activeSessionId, activeSessionExpiresAt, ...safeUser } = user;
+    req.user = safeUser;
     next();
   } catch (error) {
     console.error('Auth middleware error:', error.message);

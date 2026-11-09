@@ -5,7 +5,7 @@ import { HiArrowTopRightOnSquare, HiChartBarSquare, HiServerStack, HiSquares2X2 
 import { usePortfolioData } from '../context/usePortfolioData';
 import { PROJECT_CATEGORIES } from '../utils/projectCategory';
 import { resolveBackendUrl } from '../services/api';
-import { cloudinaryUrl, IMAGE_SIZES } from '../utils/cloudinary';
+import { cloudinaryUrl, cloudinarySrcSet, IMAGE_SIZES } from '../utils/cloudinary';
 
 const FILTERS = ['All', ...PROJECT_CATEGORIES];
 
@@ -62,6 +62,14 @@ function ProjectSlideshow({ images, title, hovered }) {
   }, [images.length]);
 
   const currentImageUrl = getImageUrl(images[currentIndex], IMAGE_SIZES.projectCard);
+  const currentImageRaw = typeof images[currentIndex] === 'object'
+    ? (images[currentIndex].secure_url || images[currentIndex].url || images[currentIndex].secureUrl)
+    : images[currentIndex];
+  const currentImageSrcSet = cloudinarySrcSet(currentImageRaw, {
+    widths: [320, 480, 600],
+    crop: 'fill',
+    gravity: 'north',
+  });
 
   return (
     <div className="relative w-full h-full overflow-hidden">
@@ -69,6 +77,8 @@ function ProjectSlideshow({ images, title, hovered }) {
         <m.img
           key={currentIndex}
           src={currentImageUrl}
+          srcSet={currentImageSrcSet}
+          sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1279px) 50vw, 600px"
           alt={`${title} - slide ${currentIndex + 1}`}
           className="absolute inset-0 w-full h-full object-cover object-top"
           loading="lazy"
@@ -194,6 +204,9 @@ function ProjectLinks({ project, compact = false }) {
 
 function ProjectMedia({ project, hovered = false, modal = false }) {
   const width = modal ? IMAGE_SIZES.projectModal : IMAGE_SIZES.projectCard;
+  const rawImage = project.image && typeof project.image === 'object'
+    ? (project.image.secure_url || project.image.url || project.image.secureUrl)
+    : project.image;
   const imageSrc = project.image
     ? getImageUrl(project.image, width)
     : (Array.isArray(project.images) && project.images.length > 0 ? getImageUrl(project.images[0], width) : null);
@@ -204,9 +217,16 @@ function ProjectMedia({ project, hovered = false, modal = false }) {
   }
 
   if (imageSrc) {
+    const imageSrcSet = cloudinarySrcSet(rawImage, {
+      widths: modal ? [640, 880] : [320, 480, 600],
+      crop: 'fill',
+      gravity: 'north',
+    });
     return (
       <img
         src={imageSrc}
+        srcSet={imageSrcSet}
+        sizes={modal ? '(max-width: 639px) calc(100vw - 32px), 880px' : '(max-width: 767px) calc(100vw - 32px), (max-width: 1279px) 50vw, 600px'}
         alt={project.title}
         className={imageClassName}
         loading={modal ? 'eager' : 'lazy'}

@@ -65,11 +65,12 @@ const MAX_AGE_SECONDS = Math.floor(TTL_MS / 1000);
 // `skipCache` is how the admin panel forces a read-through straight after saving an edit.
 const loadPortfolioPayload = async (skipCache = false) => {
   const hit = skipCache ? null : getCached();
-  if (hit) return hit;
+  if (hit) return { ...hit, fromCache: true, dbDurationMs: 0 };
 
   // lean() skips Mongoose document hydration. This document nests skills, projects, experience,
   // education and certifications, so hydrating every subdocument is the bulk of the request time
   // and buys nothing here — the handler only serializes the result.
+  const dbStartedAt = process.hrtime.bigint();
   let portfolio = await Portfolio.findOne().lean();
 
   if (!portfolio) {
@@ -77,11 +78,20 @@ const loadPortfolioPayload = async (skipCache = false) => {
     // source of truth; real content is entered through /admin.
     portfolio = (await new Portfolio().save()).toObject();
   }
+  const dbDurationMs = Number(process.hrtime.bigint() - dbStartedAt) / 1e6;
 
+  const serializationStartedAt = process.hrtime.bigint();
   const payload = JSON.stringify(portfolio);
+  const serializationDurationMs = Number(process.hrtime.bigint() - serializationStartedAt) / 1e6;
   const etag = `W/"${crypto.createHash('sha1').update(payload).digest('base64')}"`;
   setCached(payload, etag);
-  return { payload, etag };
+  return {
+    payload,
+    etag,
+    fromCache: false,
+    dbDurationMs,
+    serializationDurationMs,
+  };
 };
 
 // GET /api/portfolio - Get portfolio data
@@ -89,7 +99,19 @@ router.get('/', async (req, res) => {
   try {
     // The admin panel appends ?fresh=1 after a save so it never reads its own stale write.
     const bypassCache = req.query.fresh !== undefined;
-    const { payload, etag } = await loadPortfolioPayload(bypassCache);
+    const {
+      payload,
+      etag,
+      fromCache,
+      dbDurationMs = 0,
+      serializationDurationMs = 0,
+    } = await loadPortfolioPayload(bypassCache);
+    res.locals.performance = {
+      cache: fromCache ? 'hit' : 'miss',
+      dbDurationMs: Number(dbDurationMs.toFixed(2)),
+      serializationDurationMs: Number(serializationDurationMs.toFixed(2)),
+      payloadBytes: Buffer.byteLength(payload),
+    };
 
     res.setHeader('ETag', etag);
     if (bypassCache) {
@@ -132,6 +154,7 @@ router.get(['/cv/download', '/cv/download/:downloadName'], async (req, res) => {
       return res.status(400).json({ message: 'Invalid CV URL' });
     }
 
+    const externalStartedAt = process.hrtime.bigint();
     let upstream = await fetch(parsedUrl);
     if (upstream.status === 401 || upstream.status === 403) {
       const publicIdMatch = parsedUrl.pathname.match(/\/raw\/upload\/v\d+\/(.+)$/);
@@ -146,6 +169,10 @@ router.get(['/cv/download', '/cv/download/:downloadName'], async (req, res) => {
       });
       upstream = await fetch(signedUrl);
     }
+    res.locals.performance = {
+      ...(res.locals.performance || {}),
+      externalDurationMs: Number((Number(process.hrtime.bigint() - externalStartedAt) / 1e6).toFixed(2)),
+    };
     if (!upstream.ok) {
       return res.status(502).json({ message: 'CV download is unavailable' });
     }

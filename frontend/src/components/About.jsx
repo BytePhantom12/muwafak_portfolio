@@ -5,7 +5,7 @@ import { HiCheckBadge } from 'react-icons/hi2';
 import { Target, GraduationCap, MapPin, CircleCheck, Languages } from 'lucide-react';
 import { Link } from 'react-scroll';
 import { usePortfolioData } from '../context/usePortfolioData';
-import { cloudinaryUrl, IMAGE_SIZES } from '../utils/cloudinary';
+import { cloudinaryUrl, cloudinarySrcSet, IMAGE_SIZES } from '../utils/cloudinary';
 
 const FACT_ICONS = {
   Focus: Target,
@@ -23,6 +23,11 @@ export default function About() {
   const profileImgRaw = portfolioData.profile?.profileImage;
   const profileImageRaw = (typeof profileImgRaw === 'object' ? profileImgRaw?.secure_url || profileImgRaw?.url : profileImgRaw) || '/profile.png';
   const profileImage = cloudinaryUrl(profileImageRaw, { width: IMAGE_SIZES.aboutPortrait, crop: 'fill', gravity: 'north' });
+  const profileImageSrcSet = cloudinarySrcSet(profileImageRaw, {
+    widths: [320, 360],
+    crop: 'fill',
+    gravity: 'north',
+  });
 
   const facts = [
     { label: 'Focus', value: about.role },
@@ -141,6 +146,8 @@ export default function About() {
                 <div className="relative rounded-[calc(1.5rem-2px)] overflow-hidden bg-[#F8FAFC] h-full w-full">
                   <img
                     src={profileImage}
+                    srcSet={profileImageSrcSet}
+                    sizes="(max-width: 639px) calc(100vw - 24px), 360px"
                     alt={portfolioData.name ? `${portfolioData.name} about profile` : 'Portfolio profile'}
                     className="w-full h-auto object-cover object-top transition duration-500 group-hover:scale-[1.02]"
                     style={{ minHeight: 'min(400px, 110vw)', objectPosition: 'top center' }}

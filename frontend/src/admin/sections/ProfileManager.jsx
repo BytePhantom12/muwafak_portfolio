@@ -38,6 +38,7 @@ export default function ProfileManager() {
   });
 
   useEffect(() => {
+    if (showModal) return;
     if (!portfolioData) return;
 
     setFormData({
@@ -62,7 +63,7 @@ export default function ProfileManager() {
       })) : []),
     });
     setLoading(false);
-  }, [portfolioData]);
+  }, [portfolioData, showModal]);
 
   const openModal = (mode) => {
     setModalMode(mode);

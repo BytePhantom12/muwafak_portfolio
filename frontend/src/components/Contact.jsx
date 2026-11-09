@@ -38,20 +38,6 @@ export default function Contact() {
       // Save to our database first
       await contactAPI.submitMessage(formData);
 
-      // Also send via Web3Forms for email notification
-      await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: '19cf4002-4951-4f54-99f1-4d1e927da89f',
-          name: formData.name,
-          email: formData.email,
-          subject: `Portfolio Contact: ${formData.subject}`,
-          message: formData.message,
-          from_name: `${portfolioData.name} Portfolio`,
-        }),
-      });
-
       setSubmitted(true);
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (error) {
@@ -193,23 +179,23 @@ export default function Contact() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <label htmlFor="name" className="text-xs font-semibold text-[#64748B] uppercase tracking-wider pl-1">Your Name</label>
-                      <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} required placeholder="John Doe"
+                      <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} required maxLength={100} placeholder="John Doe"
                         className="form-input" />
                     </div>
                     <div className="space-y-2">
                       <label htmlFor="email" className="text-xs font-semibold text-[#64748B] uppercase tracking-wider pl-1">Email Address</label>
-                      <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} required placeholder="john@example.com"
+                      <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} required maxLength={254} placeholder="john@example.com"
                         className="form-input" />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="subject" className="text-xs font-semibold text-[#64748B] uppercase tracking-wider pl-1">Subject</label>
-                    <input type="text" id="subject" name="subject" value={formData.subject} onChange={handleChange} required placeholder="Project Inquiry"
+                    <input type="text" id="subject" name="subject" value={formData.subject} onChange={handleChange} required maxLength={200} placeholder="Project Inquiry"
                       className="form-input" />
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="message" className="text-xs font-semibold text-[#64748B] uppercase tracking-wider pl-1">Message</label>
-                    <textarea id="message" name="message" value={formData.message} onChange={handleChange} required rows={5} placeholder="Tell me about your project..."
+                    <textarea id="message" name="message" value={formData.message} onChange={handleChange} required maxLength={5000} rows={5} placeholder="Tell me about your project..."
                       className="form-input resize-none" />
                   </div>
                   <button type="submit" disabled={loading}

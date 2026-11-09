@@ -87,6 +87,24 @@ app.use((req, res, next) => {
   res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
   next();
 });
+app.use((req, res, next) => {
+  const startedAt = process.hrtime.bigint();
+
+  res.once('finish', () => {
+    const durationMs = Number(process.hrtime.bigint() - startedAt) / 1e6;
+    console.info(JSON.stringify({
+      event: 'http_request',
+      method: req.method,
+      path: req.path,
+      status: res.statusCode,
+      durationMs: Number(durationMs.toFixed(2)),
+      responseBytes: Number(res.getHeader('Content-Length')) || undefined,
+      ...(res.locals.performance || {}),
+    }));
+  });
+
+  next();
+});
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
@@ -131,4 +149,3 @@ if (require.main === module) {
 }
 
 module.exports = app;
-

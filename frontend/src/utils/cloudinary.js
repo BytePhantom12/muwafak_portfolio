@@ -58,6 +58,15 @@ export const cloudinaryUrl = (url, { width, crop = 'limit', gravity } = {}) => {
   return url.replace(UPLOAD_SEGMENT, (match) => `${match}${transforms.join(',')}/`);
 };
 
+export const cloudinarySrcSet = (url, { widths, crop = 'limit', gravity } = {}) => {
+  if (!isCloudinaryUrl(url) || !Array.isArray(widths) || widths.length === 0) return undefined;
+
+  return widths
+    .filter((width) => Number.isFinite(width) && width > 0)
+    .map((width) => `${cloudinaryUrl(url, { width, crop, gravity })} ${Math.round(width * 2)}w`)
+    .join(', ');
+};
+
 // Widths used across the site, kept here so the numbers stay next to the layout they belong to.
 export const IMAGE_SIZES = {
   projectCard: 600,   // 16/9 card in a 3-column grid

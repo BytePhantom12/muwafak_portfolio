@@ -121,7 +121,13 @@ router.post('/', auth, async (req, res) => {
     }
 
     const options = getUploadOptions(req, req.file);
+    const uploadStartedAt = process.hrtime.bigint();
     const uploadResult = await uploadBuffer(req.file.buffer, options);
+    res.locals.performance = {
+      ...(res.locals.performance || {}),
+      cloudinaryDurationMs: Number((Number(process.hrtime.bigint() - uploadStartedAt) / 1e6).toFixed(2)),
+      uploadedBytes: req.file.size,
+    };
 
     res.json({
       success: true,
