@@ -60,8 +60,8 @@ export default function ProjectsManager() {
       setUploadedImage(null);
     } else if (mode === 'edit' && project) {
       setFormData({
-        title: project.title,
-        description: project.description,
+        title: project.title || '',
+        description: project.description || '',
         category: PROJECT_CATEGORIES.includes(project.category) ? project.category : '',
         image: project.image,
         tags: Array.isArray(project.technologies)
@@ -73,8 +73,8 @@ export default function ProjectsManager() {
       setUploadedImage(null);
     } else if (mode === 'view' && project) {
       setFormData({
-        title: project.title,
-        description: project.description,
+        title: project.title || '',
+        description: project.description || '',
         category: PROJECT_CATEGORIES.includes(project.category) ? project.category : '',
         image: project.image,
         tags: Array.isArray(project.technologies)
@@ -99,7 +99,7 @@ export default function ProjectsManager() {
   const handleImageUpload = async (fileData) => {
     if (!fileData) {
       setUploadedImage(null);
-      setFormData({ ...formData, image: null });
+      setFormData((prev) => ({ ...prev, image: null }));
       return;
     }
 
@@ -113,7 +113,9 @@ export default function ProjectsManager() {
         format: response.data.format || null
       };
       setUploadedImage(imgData);
-      setFormData({ ...formData, image: imgData });
+      // Functional update: the upload can take seconds, and the user may keep typing meanwhile.
+      // Spreading the `formData` captured when the upload started would revert those keystrokes.
+      setFormData((prev) => ({ ...prev, image: imgData }));
     } catch (error) {
       console.error('Error uploading image:', error);
       alert('Failed to upload image: ' + error.message);

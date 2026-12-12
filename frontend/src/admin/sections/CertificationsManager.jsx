@@ -45,9 +45,11 @@ export default function CertificationsManager() {
       setCertifications(updatedCertifications);
       try { updateLocalPortfolio({ certifications: updatedCertifications }); } catch {}
       alert('Certifications updated successfully!');
+      return true;
     } catch (error) {
       console.error('Error saving certifications:', error);
       alert('Failed to save certifications: ' + error.message);
+      return false;
     } finally {
       setSaving(false);
     }
@@ -86,8 +88,8 @@ export default function CertificationsManager() {
         skills: formData.skills.filter(s => s.trim() !== ''),
       };
       const updatedCertifications = [...certifications, newCertification];
-      await saveCertifications(updatedCertifications);
-      closeModal();
+      // Keep the modal (and the user's typed values) open if the save failed.
+      if (await saveCertifications(updatedCertifications)) closeModal();
     } catch (error) {
       setSaving(false);
     }
@@ -109,8 +111,7 @@ export default function CertificationsManager() {
           skills: formData.skills.filter(s => s.trim() !== ''),
         } : item
       );
-      await saveCertifications(updatedCertifications);
-      closeModal();
+      if (await saveCertifications(updatedCertifications)) closeModal();
     } catch (error) {
       setSaving(false);
     }

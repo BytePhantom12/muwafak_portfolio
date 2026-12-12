@@ -50,9 +50,11 @@ export default function ExperienceManager() {
       setExperience(updatedExperience);
       try { updateLocalPortfolio({ experience: updatedExperience }); } catch {}
       alert('Experience updated successfully!');
+      return true;
     } catch (error) {
       console.error('Error saving experience:', error);
       alert('Failed to save experience: ' + error.message);
+      return false;
     } finally {
       setSaving(false);
     }
@@ -67,13 +69,14 @@ export default function ExperienceManager() {
   const handleEdit = (item) => {
     setEditingId(item._id);
     setFormData({
-      title: item.position,
-      company: item.company,
+      // All of these are optional in the schema; '' keeps the inputs controlled and `.trim()` safe.
+      title: item.position || '',
+      company: item.company || '',
       startDate: toMonthInputValue(item.startDate),
       endDate: toMonthInputValue(item.endDate),
       current: item.current || false,
-      description: item.description,
-      achievements: item.technologies || [''],
+      description: item.description || '',
+      achievements: item.technologies?.length ? item.technologies : [''],
     });
     setShowModal(true);
   };
@@ -93,8 +96,8 @@ export default function ExperienceManager() {
         technologies: formData.achievements.filter(a => a.trim() !== ''),
       };
       const updatedExperience = [...experience, newExperience];
-      await saveExperience(updatedExperience);
-      closeModal();
+      // Keep the modal (and the user's typed values) open if the save failed.
+      if (await saveExperience(updatedExperience)) closeModal();
     } catch (error) {
       setSaving(false);
     }
@@ -117,8 +120,7 @@ export default function ExperienceManager() {
           technologies: formData.achievements.filter(a => a.trim() !== ''),
         } : item
       );
-      await saveExperience(updatedExperience);
-      closeModal();
+      if (await saveExperience(updatedExperience)) closeModal();
     } catch (error) {
       setSaving(false);
     }

@@ -49,9 +49,11 @@ export default function EducationManager() {
       setEducation(updatedEducation);
       try { updateLocalPortfolio({ education: updatedEducation }); } catch {}
       alert('Education updated successfully!');
+      return true;
     } catch (error) {
       console.error('Error saving education:', error);
       alert('Failed to save education: ' + error.message);
+      return false;
     } finally {
       setSaving(false);
     }
@@ -66,12 +68,13 @@ export default function EducationManager() {
   const handleEdit = (item) => {
     setEditingId(item._id);
     setFormData({
-      degree: item.degree,
-      institution: item.institution,
+      // All of these are optional in the schema; '' keeps the inputs controlled and `.trim()` safe.
+      degree: item.degree || '',
+      institution: item.institution || '',
       fieldOfStudy: item.field || '',
       startDate: toMonthInputValue(item.startDate),
       endDate: toMonthInputValue(item.endDate),
-      description: item.description,
+      description: item.description || '',
     });
     setShowModal(true);
   };
@@ -90,8 +93,8 @@ export default function EducationManager() {
         description: formData.description,
       };
       const updatedEducation = [...education, newEducation];
-      await saveEducation(updatedEducation);
-      closeModal();
+      // Keep the modal (and the user's typed values) open if the save failed.
+      if (await saveEducation(updatedEducation)) closeModal();
     } catch (error) {
       setSaving(false);
     }
@@ -113,8 +116,7 @@ export default function EducationManager() {
           description: formData.description,
         } : item
       );
-      await saveEducation(updatedEducation);
-      closeModal();
+      if (await saveEducation(updatedEducation)) closeModal();
     } catch (error) {
       setSaving(false);
     }
