@@ -1,13 +1,47 @@
 const mongoose = require('mongoose');
+const { recordDbConnect, registerDbTiming } = require('./requestMetrics');
 
 mongoose.set('bufferCommands', false);
+// This module is required before any route or model, so the timing plugin reaches every model.
+registerDbTiming();
 
 const mongoUri = process.env.MONGODB_URI;
 const databaseName = process.env.MONGODB_DB_NAME || 'portfolio';
 let connectionPromise = null;
 
+// Connection-state changes are rare, so these log once per transition rather than per driver event.
+mongoose.connection.on('disconnected', () => {
+  console.warn(JSON.stringify({ event: 'db_disconnected' }));
+});
+mongoose.connection.on('reconnected', () => {
+  console.info(JSON.stringify({ event: 'db_reconnected' }));
+});
+
+// Wraps connect() purely to time it. Outcomes, recorded on the current request's log line:
+//   ready   - already connected; nothing to wait for.
+//   new     - this request opened the connection (cold instance, or after a failed attempt).
+//   awaited - another request's connection attempt was in flight, and this one waited for it.
+//             After a lost connection the old promise is already resolved, so the wait is ~0 and
+//             `dbReadyState` (not 1) shows the request went ahead while the driver reconnects.
+//   failed  - connecting threw; the request receives the existing 503.
 const connectDB = async () => {
-  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  const startedAt = performance.now();
+  if (mongoose.connection.readyState === 1) {
+    recordDbConnect('ready', startedAt);
+    return mongoose.connection;
+  }
+  const outcome = connectionPromise ? 'awaited' : 'new';
+  try {
+    const connection = await openConnection();
+    recordDbConnect(outcome, startedAt);
+    return connection;
+  } catch (error) {
+    recordDbConnect('failed', startedAt, error);
+    throw error;
+  }
+};
+
+const openConnection = async () => {
   if (!mongoUri) throw new Error('MONGODB_URI is not configured');
 
   if (!connectionPromise) {

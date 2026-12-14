@@ -81,6 +81,9 @@ const portfolioSchema = new mongoose.Schema({
     featured: { type: Boolean, default: false }
   }],
 
+  // Order in which project categories are listed on the public site (set in Admin → Projects).
+  projectCategoryOrder: [{ type: String, enum: ['Data Analytics', 'Backend', 'Full Stack'] }],
+
   certifications: [{
     title: { type: String, required: false },
     issuer: { type: String, required: false },

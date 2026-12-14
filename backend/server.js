@@ -1,3 +1,5 @@
+// First statement: module initialisation is timed from here (reported on an instance's first request).
+const moduleStartedAt = performance.now();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -5,9 +7,14 @@ const compression = require('compression');
 const path = require('path');
 require('dotenv').config();
 const { connectDB, requireDatabase } = require('./config/database');
+const { instrumentRequest, instrumentResponseBody, markModuleInitComplete } = require('./config/requestMetrics');
 
 const app = express();
 app.set('trust proxy', 1);
+
+// Ahead of everything, compression included, so durationMs covers the whole middleware chain and
+// the byte counter sees the encoded bytes compression actually sends.
+app.use(instrumentRequest);
 
 // Swagger is built lazily: swaggerJsdoc() globs and parses every route file, which is pure
 // cold-start cost on a serverless invocation that will never serve /docs.
@@ -69,6 +76,8 @@ const allowedOrigins = [
 ];
 
 app.use(compression());
+// Directly after compression: counts the uncompressed body and times res.json.
+app.use(instrumentResponseBody);
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
@@ -85,24 +94,6 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
-  next();
-});
-app.use((req, res, next) => {
-  const startedAt = process.hrtime.bigint();
-
-  res.once('finish', () => {
-    const durationMs = Number(process.hrtime.bigint() - startedAt) / 1e6;
-    console.info(JSON.stringify({
-      event: 'http_request',
-      method: req.method,
-      path: req.path,
-      status: res.statusCode,
-      durationMs: Number(durationMs.toFixed(2)),
-      responseBytes: Number(res.getHeader('Content-Length')) || undefined,
-      ...(res.locals.performance || {}),
-    }));
-  });
-
   next();
 });
 app.use(express.json({ limit: '1mb' }));
@@ -129,6 +120,8 @@ app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
   return res.status(500).json({ message: 'Server error' });
 });
+
+markModuleInitComplete(moduleStartedAt);
 
 const PORT = process.env.PORT || 5000;
 

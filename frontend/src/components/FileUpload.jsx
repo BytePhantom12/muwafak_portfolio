@@ -47,12 +47,16 @@ export default function FileUpload({
     if (e.target.files && e.target.files[0]) {
       handleFile(e.target.files[0]);
     }
+    // Clear the input so picking the same file again still fires a change.
+    e.target.value = '';
   };
 
   const handleFile = (file) => {
     // Validate file type
-    if (type === "image" && !file.type.startsWith('image/')) {
-      alert('Please select an image file');
+    // Mirrors the server's allow-list (backend/routes/upload.js), so e.g. HEIC or AVIF is refused
+    // here with a clear message instead of failing after the upload.
+    if (type === "image" && !/\.(jpe?g|png|gif|webp)$/i.test(file.name)) {
+      alert('Please select a JPG, PNG, GIF or WebP image');
       return;
     }
     

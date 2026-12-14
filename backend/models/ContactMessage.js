@@ -39,7 +39,17 @@ const contactMessageSchema = new mongoose.Schema({
     default: ''
   },
   ipAddress: String,
-  userAgent: String
+  userAgent: String,
+  // Outcome of the Web3Forms email alert. There are deliberately no defaults: messages saved before
+  // tracking existed have no `notification`, which reads as "not tracked" rather than a false
+  // `pending`. `unknown` means a timeout or interrupted request, where delivery cannot be confirmed
+  // and a resend could duplicate the email.
+  notification: {
+    status: { type: String, enum: ['pending', 'sent', 'failed', 'unknown', 'skipped'] },
+    attemptedAt: Date,
+    sentAt: Date,
+    lastError: { type: String, maxlength: 300 }
+  }
 }, {
   timestamps: true
 });

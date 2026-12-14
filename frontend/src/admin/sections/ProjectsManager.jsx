@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { HiPlus, HiPencil, HiTrash, HiCheck, HiXMark, HiEye } from 'react-icons/hi2';
+import { HiPlus, HiPencil, HiTrash, HiCheck, HiXMark, HiEye, HiChevronUp, HiChevronDown } from 'react-icons/hi2';
 import { portfolioAPI, uploadAPI, resolveBackendUrl } from '../../services/api';
 import { cloudinaryUrl, IMAGE_SIZES } from '../../utils/cloudinary';
 import { usePortfolioData } from '../../context/usePortfolioData';
-import { PROJECT_CATEGORIES } from '../../utils/projectCategory';
+import { PROJECT_CATEGORIES, resolveCategoryOrder, sortProjectsByCategory } from '../../utils/projectCategory';
 import Modal from '../../components/Modal';
 import FileUpload from '../../components/FileUpload';
 
@@ -26,6 +26,10 @@ export default function ProjectsManager() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // True while an image upload is in flight; saving then would store the old image.
+  const [uploading, setUploading] = useState(false);
+  const [categoryOrder, setCategoryOrder] = useState(PROJECT_CATEGORIES);
+  const [orderDirty, setOrderDirty] = useState(false);
 
   // Modal states
   const [showModal, setShowModal] = useState(false);
@@ -48,8 +52,42 @@ export default function ProjectsManager() {
   useEffect(() => {
     // keep in sync if portfolioData changes
     if (portfolioData?.projects) setProjects(portfolioData.projects);
+    setCategoryOrder(resolveCategoryOrder(portfolioData?.projectCategoryOrder));
+    setOrderDirty(false);
     setLoading(false);
   }, [portfolioData]);
+
+  const moveCategory = (index, direction) => {
+    const target = index + direction;
+    if (target < 0 || target >= categoryOrder.length) return;
+    const next = [...categoryOrder];
+    [next[index], next[target]] = [next[target], next[index]];
+    setCategoryOrder(next);
+    setOrderDirty(true);
+  };
+
+  const resetOrder = () => {
+    setCategoryOrder(resolveCategoryOrder(portfolioData?.projectCategoryOrder));
+    setOrderDirty(false);
+  };
+
+  const saveOrder = async () => {
+    if (saving) return;
+    try {
+      setSaving(true);
+      await portfolioAPI.updateSection('projectCategoryOrder', categoryOrder);
+      await refreshPortfolio();
+      alert('Category order saved!');
+    } catch (error) {
+      console.error('Error saving category order:', error);
+      alert('Failed to save category order: ' + error.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Preview the list in the same order the public site will show it.
+  const sortedProjects = sortProjectsByCategory(projects, categoryOrder);
 
   const openModal = (mode, project = null) => {
     setModalMode(mode);
@@ -103,6 +141,7 @@ export default function ProjectsManager() {
       return;
     }
 
+    setUploading(true);
     try {
       const response = await uploadAPI.uploadFile(fileData.file, 'project');
       const imgData = {
@@ -119,6 +158,8 @@ export default function ProjectsManager() {
     } catch (error) {
       console.error('Error uploading image:', error);
       alert('Failed to upload image: ' + error.message);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -231,9 +272,60 @@ export default function ProjectsManager() {
         </button>
       </div>
 
+      {/* Category order: projects on the public site are grouped by category in this order */}
+      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-6">
+        <div className="mb-3 flex flex-col gap-2 min-[430px]:flex-row min-[430px]:items-center min-[430px]:justify-between">
+          <div>
+            <h3 className="text-base font-semibold text-text-primary">Category Order</h3>
+            <p className="text-sm text-text-muted">Projects appear on the site grouped by category, in this order.</p>
+          </div>
+          {orderDirty && (
+            <div className="flex gap-2">
+              <button onClick={saveOrder} className="btn-primary text-sm" disabled={saving}>
+                <HiCheck className="w-4 h-4" />
+                {saving ? 'Saving...' : 'Save Order'}
+              </button>
+              <button onClick={resetOrder} className="btn-outline text-sm" disabled={saving}>
+                <HiXMark className="w-4 h-4" />
+                Reset
+              </button>
+            </div>
+          )}
+        </div>
+        <ol className="space-y-2">
+          {categoryOrder.map((category, index) => (
+            <li key={category} className="flex items-center gap-3 rounded-xl bg-border-base/10 px-3 py-2">
+              <span className="w-6 text-sm font-semibold text-text-muted">{index + 1}.</span>
+              <span className="flex-1 text-sm font-medium text-text-primary">{category}</span>
+              <span className="text-xs text-text-muted">
+                {projects.filter((project) => project.category === category).length} projects
+              </span>
+              <button
+                onClick={() => moveCategory(index, -1)}
+                className="p-1.5 rounded-lg hover:bg-border-base/30 text-text-muted hover:text-accent transition-colors disabled:opacity-30"
+                disabled={saving || index === 0}
+                title="Move up"
+                aria-label={`Move ${category} up`}
+              >
+                <HiChevronUp className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => moveCategory(index, 1)}
+                className="p-1.5 rounded-lg hover:bg-border-base/30 text-text-muted hover:text-accent transition-colors disabled:opacity-30"
+                disabled={saving || index === categoryOrder.length - 1}
+                title="Move down"
+                aria-label={`Move ${category} down`}
+              >
+                <HiChevronDown className="w-4 h-4" />
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+
       {/* Projects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {projects.map((project) => (
+        {sortedProjects.map((project) => (
           <div key={project._id} className="glass-card rounded-2xl overflow-hidden">
             {getImageUrl(project.image) ? (
               <div className="h-48 bg-gradient-to-br from-accent/10 to-accent-dark/10 flex items-center justify-center overflow-hidden">
@@ -425,12 +517,12 @@ export default function ProjectsManager() {
               <button
                 onClick={modalMode === 'add' ? handleAdd : handleUpdate}
                 className="btn-primary flex-1"
-                disabled={saving || !formData.title || !formData.description || (modalMode === 'add' && !formData.category)}
+                disabled={saving || uploading || !formData.title || !formData.description || (modalMode === 'add' && !formData.category)}
               >
-                {saving ? (
+                {saving || uploading ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Saving...
+                    {uploading ? 'Uploading...' : 'Saving...'}
                   </>
                 ) : (
                   <>

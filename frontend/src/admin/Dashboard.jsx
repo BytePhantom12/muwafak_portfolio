@@ -208,13 +208,18 @@ function Overview({ setActiveSection }) {
   const [refreshing, setRefreshing] = useState(false);
   const [overviewError, setOverviewError] = useState('');
 
-  const refreshOverview = useCallback(async ({ showProgress = true } = {}) => {
+  const refreshOverview = useCallback(async ({ showProgress = true, refreshPortfolioData = true } = {}) => {
     if (showProgress) setRefreshing(true);
     try {
-      const [, messageResponse] = await Promise.all([
-        refreshPortfolio(),
-        contactAPI.getMessages({ limit: 1 }),
-      ]);
+      let messageResponse;
+      if (refreshPortfolioData) {
+        [, messageResponse] = await Promise.all([
+          refreshPortfolio(),
+          contactAPI.getMessages({ limit: 1 }),
+        ]);
+      } else {
+        messageResponse = await contactAPI.getMessages({ limit: 1 });
+      }
       setMessageStats({
         total: messageResponse.pagination?.total || 0,
         unread: messageResponse.unreadCount || 0,
@@ -229,16 +234,7 @@ function Overview({ setActiveSection }) {
   }, [refreshPortfolio]);
 
   useEffect(() => {
-    refreshOverview();
-    const intervalId = window.setInterval(() => {
-      if (document.visibilityState === 'visible') refreshOverview({ showProgress: false });
-    }, 15000);
-    const refreshOnFocus = () => refreshOverview({ showProgress: false });
-    window.addEventListener('focus', refreshOnFocus);
-    return () => {
-      window.clearInterval(intervalId);
-      window.removeEventListener('focus', refreshOnFocus);
-    };
+    refreshOverview({ showProgress: false, refreshPortfolioData: false });
   }, [refreshOverview]);
 
   const skillCount = portfolioData.skillCategories.reduce(

@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { portfolioAPI } from '../services/api';
 import { groupSkillsByCategory } from '../utils/skillUtils';
 import { normalizeProjectCategory } from '../utils/projectCategory';
@@ -15,6 +15,7 @@ const EMPTY_PORTFOLIO_DATA = {
   contact: {},
   skillCategories: [],
   projects: [],
+  projectCategoryOrder: [],
   experience: [],
   education: [],
   certifications: [],
@@ -130,6 +131,7 @@ const transformPortfolioData = (dbData) => {
       emoji: '🚀',
       isFeatured: project.featured || false,
     })),
+    projectCategoryOrder: Array.isArray(source.projectCategoryOrder) ? source.projectCategoryOrder : [],
 
     experience: Array.isArray(source.experience) ? source.experience : [],
     education: Array.isArray(source.education) ? source.education : [],
@@ -197,6 +199,7 @@ export const PortfolioProvider = ({ children }) => {
   const [portfolioData, setPortfolioData] = useState(cachedSnapshot || EMPTY_PORTFOLIO_DATA);
   const [loading, setLoading] = useState(!cachedSnapshot);
   const [error, setError] = useState(null);
+  const latestRequestRef = useRef(0);
 
   // Broadcast updates across tabs/windows.
   const broadcastUpdate = useCallback((data) => {
@@ -215,6 +218,7 @@ export const PortfolioProvider = ({ children }) => {
 
   // Update local context and broadcast the change
   const updateLocalPortfolio = useCallback((partial) => {
+    latestRequestRef.current += 1;
     setPortfolioData((prev) => {
       const next = deepMerge(prev, partial);
       writeSnapshot(next);
@@ -225,19 +229,22 @@ export const PortfolioProvider = ({ children }) => {
 
   useEffect(() => {
     const fetchPortfolioData = async () => {
+      const requestId = ++latestRequestRef.current;
       try {
         const data = await portfolioAPI.getPortfolio();
+        if (latestRequestRef.current !== requestId) return;
         const transformedData = transformPortfolioData(data);
         setPortfolioData(transformedData);
         writeSnapshot(transformedData);
         setError(null);
       } catch (err) {
+        if (latestRequestRef.current !== requestId) return;
         console.error('Error fetching portfolio data:', err);
         setError(err.message);
         // Keep showing the snapshot if we have one — stale content beats an empty page.
         if (!cachedSnapshot) setPortfolioData(EMPTY_PORTFOLIO_DATA);
       } finally {
-        setLoading(false);
+        if (latestRequestRef.current === requestId) setLoading(false);
       }
     };
 
@@ -248,7 +255,9 @@ export const PortfolioProvider = ({ children }) => {
       ch = new BroadcastChannel('portfolio_updates');
       ch.onmessage = (ev) => {
         if (ev.data?.type === 'update' && ev.data.data) {
+          latestRequestRef.current += 1;
           setPortfolioData(ev.data.data);
+          writeSnapshot(ev.data.data);
         }
       };
     }
@@ -258,7 +267,11 @@ export const PortfolioProvider = ({ children }) => {
         try {
           const payload = JSON.parse(e.newValue);
           const maybeData = payload?.data || payload || null;
-          if (maybeData) setPortfolioData(maybeData);
+          if (maybeData) {
+            latestRequestRef.current += 1;
+            setPortfolioData(maybeData);
+            writeSnapshot(maybeData);
+          }
         } catch (err) {
           // ignore
         }
@@ -267,6 +280,7 @@ export const PortfolioProvider = ({ children }) => {
     window.addEventListener('storage', onStorage);
 
     return () => {
+      latestRequestRef.current += 1;
       if (ch) ch.close();
       window.removeEventListener('storage', onStorage);
     };
@@ -275,13 +289,18 @@ export const PortfolioProvider = ({ children }) => {
 
   // Called by the admin panel after saving, so it must read through every cache layer.
   const refreshPortfolio = useCallback(async () => {
+    const requestId = ++latestRequestRef.current;
     try {
       const data = await portfolioAPI.getPortfolio({ fresh: true });
+      if (latestRequestRef.current !== requestId) return null;
       const transformedData = transformPortfolioData(data);
       setPortfolioData(transformedData);
       writeSnapshot(transformedData);
+      setError(null);
+      setLoading(false);
       return transformedData;
     } catch (err) {
+      if (latestRequestRef.current !== requestId) return null;
       console.error('Error refreshing portfolio:', err);
       throw err;
     }

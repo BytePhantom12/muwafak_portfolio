@@ -4,7 +4,7 @@ const router = express.Router();
 const ContactMessage = require('../models/ContactMessage');
 const auth = require('../middleware/auth');
 const { createRateLimit } = require('../middleware/rateLimit');
-const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const { notifyContactMessage } = require('../utils/contactNotification');
 
 const contactRateLimit = createRateLimit({
   windowMs: 60 * 60 * 1000,
@@ -12,45 +12,6 @@ const contactRateLimit = createRateLimit({
   message: 'Too many messages submitted. Please try again later.'
 });
 const cleanText = (value) => typeof value === 'string' ? value.trim() : '';
-
-const notifyWeb3Forms = async ({ name, email, subject, message }) => {
-  const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
-  if (!accessKey) return;
-
-  const startedAt = process.hrtime.bigint();
-  try {
-    const response = await fetch(WEB3FORMS_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: accessKey,
-        name,
-        email,
-        subject: `Portfolio Contact: ${subject}`,
-        message,
-        from_name: process.env.WEB3FORMS_FROM_NAME || 'Portfolio',
-      }),
-    });
-
-    console.info(JSON.stringify({
-      event: 'contact_notification',
-      status: response.status,
-      durationMs: Number((Number(process.hrtime.bigint() - startedAt) / 1e6).toFixed(2)),
-    }));
-
-    if (!response.ok) {
-      throw new Error(`Web3Forms returned HTTP ${response.status}`);
-    }
-  } catch (error) {
-    console.error(JSON.stringify({
-      event: 'contact_notification',
-      status: 'failed',
-      durationMs: Number((Number(process.hrtime.bigint() - startedAt) / 1e6).toFixed(2)),
-      message: error.message,
-    }));
-    throw error;
-  }
-};
 
 router.param('id', (req, res, next, id) => {
   if (!mongoose.isValidObjectId(id)) {
@@ -139,21 +100,22 @@ router.post('/', contactRateLimit, async (req, res) => {
       subject,
       message,
       ipAddress: req.ip || req.connection.remoteAddress,
-      userAgent: req.get('user-agent')
+      userAgent: req.get('user-agent'),
+      notification: { status: 'pending' }
     });
-    
+
     await contactMessage.save();
-    
+
     // Only the id: name, email and subject are submitter-supplied personal data, and logging them
     // copies that data into the platform's log retention where it is not needed. The message
     // itself is already in MongoDB and readable from the admin panel.
-    console.log('New contact message received:', contactMessage._id.toString());
-    setImmediate(() => {
-      notifyWeb3Forms({ name, email, subject, message }).catch((error) => {
-        console.error('Contact notification failed:', error.message);
-      });
-    });
-    
+    console.info(JSON.stringify({ event: 'contact_message_saved', messageId: contactMessage._id.toString() }));
+
+    // Awaited, not fire-and-forget: Vercel may freeze or recycle the function once the response is
+    // sent, so the alert and its recorded outcome must finish first. It is bounded by a timeout and
+    // never throws — the message is already saved, so the visitor gets success either way.
+    await notifyContactMessage(contactMessage);
+
     res.status(201).json({
       success: true,
       message: 'Message sent successfully',

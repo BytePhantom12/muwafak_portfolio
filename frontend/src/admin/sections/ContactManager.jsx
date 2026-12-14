@@ -4,7 +4,7 @@ import { portfolioAPI, contactAPI } from '../../services/api';
 import { usePortfolioData } from '../../context/usePortfolioData';
 
 export default function ContactManager() {
-  const { updateLocalPortfolio } = usePortfolioData();
+  const { portfolioData, updateLocalPortfolio } = usePortfolioData();
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -21,27 +21,40 @@ export default function ContactManager() {
   const [replyText, setReplyText] = useState('');
 
   useEffect(() => {
-    fetchContactData();
-    fetchMessages();
-  }, []);
-
-  const fetchContactData = async () => {
-    try {
-      setLoading(true);
-      const data = await portfolioAPI.getPortfolio();
+    if (!isEditing) {
       setFormData({
-        email: data.contact?.email || '',
-        phone: data.contact?.phone || '',
-        location: data.profile?.location || '',
-        availability: data.profile?.availability || 'Available for freelance work',
+        email: portfolioData.contact?.email || '',
+        phone: portfolioData.contact?.phone || '',
+        location: portfolioData.profile?.location || portfolioData.about?.location || '',
+        availability: portfolioData.profile?.availability || 'Available for freelance work',
       });
-    } catch (error) {
-      console.error('Error fetching contact data:', error);
-      alert('Failed to load contact data');
-    } finally {
       setLoading(false);
     }
-  };
+  }, [portfolioData, isEditing]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadMessages = async () => {
+      try {
+        setMessagesLoading(true);
+        const response = await contactAPI.getMessages();
+        if (active) {
+          setMessages(Array.isArray(response.data) ? response.data : []);
+        }
+      } catch (error) {
+        if (active) {
+          console.error('Error fetching messages:', error);
+          alert('Failed to load messages');
+        }
+      } finally {
+        if (active) setMessagesLoading(false);
+      }
+    };
+
+    loadMessages();
+    return () => { active = false; };
+  }, []);
 
   const fetchMessages = async () => {
     try {
@@ -84,7 +97,12 @@ export default function ContactManager() {
   };
 
   const handleCancel = () => {
-    fetchContactData();
+    setFormData({
+      email: portfolioData.contact?.email || '',
+      phone: portfolioData.contact?.phone || '',
+      location: portfolioData.profile?.location || portfolioData.about?.location || '',
+      availability: portfolioData.profile?.availability || 'Available for freelance work',
+    });
     setIsEditing(false);
   };
 

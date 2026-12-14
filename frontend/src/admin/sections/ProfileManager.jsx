@@ -7,9 +7,12 @@ import Modal from '../../components/Modal';
 import FileUpload from '../../components/FileUpload';
 
 export default function ProfileManager() {
-  const { portfolioData, refreshPortfolio, updateLocalPortfolio } = usePortfolioData();
+  const { portfolioData, refreshPortfolio } = usePortfolioData();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Count of uploads still in flight; Save stays disabled until they land, or the old file is saved.
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const uploading = uploadingCount > 0;
   
   // Modal states
   const [showModal, setShowModal] = useState(false);
@@ -32,7 +35,7 @@ export default function ProfileManager() {
     socials: [],
   });
 
-  const [uploadedFiles, setUploadedFiles] = useState({
+  const [_uploadedFiles, setUploadedFiles] = useState({
     cv: null,
     profileImage: null
   });
@@ -76,40 +79,46 @@ export default function ProfileManager() {
   };
 
   const handleFileUpload = async (fileData, type) => {
+    // Functional updates throughout: an upload takes seconds, and spreading the `formData` captured
+    // when it started would revert anything typed meanwhile.
     if (!fileData) {
-      setUploadedFiles({ ...uploadedFiles, [type]: null });
+      setUploadedFiles((prev) => ({ ...prev, [type]: null }));
       if (type === 'cv') {
-        setFormData({ ...formData, cvUrl: '' });
+        setFormData((prev) => ({ ...prev, cvUrl: '' }));
       } else if (type === 'profileImage') {
-        setFormData({ ...formData, profileImage: '' });
+        // null, not '': profileImage is an embedded image object and the server rejects a string.
+        setFormData((prev) => ({ ...prev, profileImage: null }));
       }
       return;
     }
 
+    setUploadingCount((count) => count + 1);
     try {
       const uploadType = type === 'cv' ? 'document' : 'profile';
       const response = await uploadAPI.uploadFile(fileData.file, uploadType);
-      setUploadedFiles({ ...uploadedFiles, [type]: response.data });
-      
+      setUploadedFiles((prev) => ({ ...prev, [type]: response.data }));
+
       if (type === 'cv') {
-        setFormData({ ...formData, cvUrl: response.data.url });
+        setFormData((prev) => ({ ...prev, cvUrl: response.data.url }));
       } else if (type === 'profileImage') {
-        setFormData({ ...formData, profileImage: {
+        setFormData((prev) => ({ ...prev, profileImage: {
           secure_url: response.data.secure_url,
           public_id: response.data.public_id,
           width: response.data.width ?? null,
           height: response.data.height ?? null,
           format: response.data.format ?? null,
-        } });
+        } }));
       }
     } catch (error) {
       console.error(`Error uploading ${type}:`, error);
       alert(`Failed to upload ${type}: ` + error.message);
+    } finally {
+      setUploadingCount((count) => count - 1);
     }
   };
 
   const handleSave = async () => {
-    if (saving) return; // Prevent duplicate submissions
+    if (saving || uploading) return; // Prevent duplicate submissions and saving before an upload lands
     
     try {
       setSaving(true);
@@ -120,7 +129,7 @@ export default function ProfileManager() {
           title: formData.role,
           bio: formData.heroDescription,
           resume: formData.cvUrl,
-          profileImage: formData.profileImage,
+          profileImage: formData.profileImage || null,
           location: formData.location,
           languages: formData.languages,
           availability: formData.availability,
@@ -146,8 +155,7 @@ export default function ProfileManager() {
       };
 
       await portfolioAPI.updatePortfolio(updateData);
-      const refreshedPortfolio = await refreshPortfolio();
-      updateLocalPortfolio(refreshedPortfolio);
+      await refreshPortfolio();
       alert('Profile updated successfully!');
       closeModal();
     } catch (error) {
@@ -495,12 +503,12 @@ export default function ProfileManager() {
               <button
                 onClick={handleSave}
                 className="btn-primary flex-1"
-                disabled={saving}
+                disabled={saving || uploading}
               >
-                {saving ? (
+                {saving || uploading ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Saving...
+                    {uploading ? 'Uploading...' : 'Saving...'}
                   </>
                 ) : (
                   <>

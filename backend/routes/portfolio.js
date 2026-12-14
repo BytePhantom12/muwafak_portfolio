@@ -6,9 +6,10 @@ const auth = require('../middleware/auth');
 const { cloudinary, deleteFromCloudinary } = require('../config/cloudinary');
 const crypto = require('crypto');
 const { getCached, setCached, invalidateCache, TTL_MS } = require('../config/portfolioCache');
+const { recordSerialization } = require('../config/requestMetrics');
 
 const EDITABLE_SECTIONS = new Set([
-  'profile', 'about', 'skills', 'education', 'experience', 'projects',
+  'profile', 'about', 'skills', 'education', 'experience', 'projects', 'projectCategoryOrder',
   'certifications', 'contact', 'socials', 'typingPhrases', 'statistics'
 ]);
 
@@ -63,14 +64,14 @@ const MAX_AGE_SECONDS = Math.floor(TTL_MS / 1000);
 
 // Serves the cached copy when one is warm, otherwise reads MongoDB and caches the result.
 // `skipCache` is how the admin panel forces a read-through straight after saving an edit.
+// Database time is recorded centrally (config/requestMetrics.js), so it is not timed again here.
 const loadPortfolioPayload = async (skipCache = false) => {
   const hit = skipCache ? null : getCached();
-  if (hit) return { ...hit, fromCache: true, dbDurationMs: 0 };
+  if (hit) return { ...hit, fromCache: true };
 
   // lean() skips Mongoose document hydration. This document nests skills, projects, experience,
   // education and certifications, so hydrating every subdocument is the bulk of the request time
   // and buys nothing here — the handler only serializes the result.
-  const dbStartedAt = process.hrtime.bigint();
   let portfolio = await Portfolio.findOne().lean();
 
   if (!portfolio) {
@@ -78,19 +79,16 @@ const loadPortfolioPayload = async (skipCache = false) => {
     // source of truth; real content is entered through /admin.
     portfolio = (await new Portfolio().save()).toObject();
   }
-  const dbDurationMs = Number(process.hrtime.bigint() - dbStartedAt) / 1e6;
 
-  const serializationStartedAt = process.hrtime.bigint();
+  const serializationStartedAt = performance.now();
   const payload = JSON.stringify(portfolio);
-  const serializationDurationMs = Number(process.hrtime.bigint() - serializationStartedAt) / 1e6;
+  recordSerialization(performance.now() - serializationStartedAt);
   const etag = `W/"${crypto.createHash('sha1').update(payload).digest('base64')}"`;
   setCached(payload, etag);
   return {
     payload,
     etag,
     fromCache: false,
-    dbDurationMs,
-    serializationDurationMs,
   };
 };
 
@@ -99,19 +97,11 @@ router.get('/', async (req, res) => {
   try {
     // The admin panel appends ?fresh=1 after a save so it never reads its own stale write.
     const bypassCache = req.query.fresh !== undefined;
-    const {
-      payload,
-      etag,
-      fromCache,
-      dbDurationMs = 0,
-      serializationDurationMs = 0,
-    } = await loadPortfolioPayload(bypassCache);
-    res.locals.performance = {
-      cache: fromCache ? 'hit' : 'miss',
-      dbDurationMs: Number(dbDurationMs.toFixed(2)),
-      serializationDurationMs: Number(serializationDurationMs.toFixed(2)),
-      payloadBytes: Buffer.byteLength(payload),
-    };
+    const { payload, etag, fromCache, storedAt } = await loadPortfolioPayload(bypassCache);
+    // In-process cache only. `bypass` is a deliberate ?fresh=1 read, not a miss; CDN hits never
+    // reach the function, so they never appear in these logs at all.
+    res.locals.performance = { cache: bypassCache ? 'bypass' : (fromCache ? 'hit' : 'miss') };
+    if (fromCache) res.locals.performance.cacheAgeMs = Date.now() - storedAt;
 
     res.setHeader('ETag', etag);
     if (bypassCache) {
@@ -257,6 +247,13 @@ router.put('/', auth, async (req, res) => {
     let portfolio = await Portfolio.findOne();
     const oldProfileImageId = portfolio?.profile?.profileImage?.public_id;
     
+    // A removed profile photo can arrive as "" from older admin builds; the field is an embedded
+    // image object, so store "no image" as null instead of failing the whole save.
+    if (req.body?.profile && typeof req.body.profile === 'object' && !req.body.profile.profileImage
+      && 'profileImage' in req.body.profile) {
+      req.body.profile.profileImage = null;
+    }
+
     if (!portfolio) {
       portfolio = new Portfolio(req.body);
     } else {

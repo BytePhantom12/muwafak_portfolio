@@ -3,11 +3,9 @@ import { useMemo, useRef, useState, useEffect } from 'react';
 import { FaGithub } from 'react-icons/fa';
 import { HiArrowTopRightOnSquare, HiChartBarSquare, HiServerStack, HiSquares2X2 } from 'react-icons/hi2';
 import { usePortfolioData } from '../context/usePortfolioData';
-import { PROJECT_CATEGORIES } from '../utils/projectCategory';
+import { resolveCategoryOrder, sortProjectsByCategory } from '../utils/projectCategory';
 import { resolveBackendUrl } from '../services/api';
 import { cloudinaryUrl, cloudinarySrcSet, IMAGE_SIZES } from '../utils/cloudinary';
-
-const FILTERS = ['All', ...PROJECT_CATEGORIES];
 
 // Data Analytics and Backend carry the primary accent colors; Full Stack is intentionally muted.
 const CATEGORY_STYLES = {
@@ -22,9 +20,6 @@ const CATEGORY_ICONS = {
   Backend: HiServerStack,
   'Full Stack': HiSquares2X2,
 };
-
-// Featured work leads, then Data Analytics/Backend surface before Full Stack — no invented rankings.
-const CATEGORY_SORT_WEIGHT = { 'Data Analytics': 0, Backend: 0, 'Full Stack': 1 };
 
 const HIGHLIGHT_LIMIT = 1;
 const TAG_LIMIT = 3;
@@ -428,12 +423,13 @@ export default function Projects() {
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedProject, setSelectedProject] = useState(null);
 
-  const sortedProjects = useMemo(() => {
-    return [...portfolioData.projects].sort((a, b) => {
-      if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
-      return (CATEGORY_SORT_WEIGHT[a.category] ?? 1) - (CATEGORY_SORT_WEIGHT[b.category] ?? 1);
-    });
-  }, [portfolioData.projects]);
+  // Projects are grouped by category, in the category order set in Admin → Projects.
+  const { projectCategoryOrder } = portfolioData;
+  const filters = useMemo(() => ['All', ...resolveCategoryOrder(projectCategoryOrder)], [projectCategoryOrder]);
+  const sortedProjects = useMemo(
+    () => sortProjectsByCategory(portfolioData.projects, projectCategoryOrder),
+    [portfolioData.projects, projectCategoryOrder]
+  );
 
   const visibleProjects = useMemo(
     () => (activeFilter === 'All'
@@ -480,7 +476,7 @@ export default function Projects() {
 
         {/* Category Filters */}
         <div role="group" aria-label="Filter projects by category" className="mb-8 flex flex-wrap gap-2 sm:mb-10">
-          {FILTERS.map((filter) => {
+          {filters.map((filter) => {
             const isActive = activeFilter === filter;
             return (
               <button
