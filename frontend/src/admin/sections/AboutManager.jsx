@@ -17,7 +17,6 @@ export default function AboutManager() {
     role: '',
     education: '',
     languages: '',
-    yearsOfExperience: '',
     projectsDone: '',
     highlights: [''],
   });
@@ -34,7 +33,6 @@ export default function AboutManager() {
       role: portfolioData.about?.role || '',
       education: portfolioData.about?.education || portfolioData.education?.[0]?.degree || '',
       languages: portfolioData.about?.languages || portfolioData.profile?.languages || '',
-      yearsOfExperience: portfolioData.about?.yearsOfExperience || '',
       projectsDone: portfolioData.about?.projectsDone || '',
       highlights: portfolioData.about?.highlights?.length ? portfolioData.about.highlights : [''],
     });
@@ -78,7 +76,6 @@ export default function AboutManager() {
           role: formData.role,
           education: formData.education,
           languages: formData.languages,
-          yearsOfExperience: formData.yearsOfExperience,
           projectsDone: formData.projectsDone,
         },
       };
@@ -170,7 +167,7 @@ export default function AboutManager() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-text-muted mb-2">Years of Experience</label>
-            <p className="text-text-primary">{formData.yearsOfExperience || 'Not set'}</p>
+            <p className="text-text-primary">{portfolioData.about?.yearsOfExperience || 0} years (calculated automatically)</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-text-muted mb-2">Projects Done</label>
@@ -303,13 +300,7 @@ export default function AboutManager() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-text-primary mb-2">Years of Experience</label>
-              <input
-                type="number"
-                value={formData.yearsOfExperience}
-                onChange={(e) => setFormData({ ...formData, yearsOfExperience: e.target.value })}
-                className="form-input"
-                placeholder="e.g., 3"
-              />
+              <p className="form-input flex items-center">{portfolioData.about?.yearsOfExperience || 0} years (calculated automatically)</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-text-primary mb-2">Projects Done</label>

@@ -3,6 +3,7 @@ import { HiPlus, HiPencil, HiTrash, HiCheck, HiXMark } from 'react-icons/hi2';
 import { portfolioAPI } from '../../services/api';
 import Modal from '../../components/Modal';
 import { usePortfolioData } from '../../context/usePortfolioData';
+import { calculateYearsOfExperience } from '../../utils/experienceDuration';
 
 export default function ExperienceManager() {
   const [experience, setExperience] = useState([]);
@@ -48,7 +49,12 @@ export default function ExperienceManager() {
       setSaving(true);
       await portfolioAPI.updateSection('experience', updatedExperience);
       setExperience(updatedExperience);
-      try { updateLocalPortfolio({ experience: updatedExperience }); } catch {}
+      try {
+        updateLocalPortfolio({
+          experience: updatedExperience,
+          about: { yearsOfExperience: calculateYearsOfExperience(updatedExperience) },
+        });
+      } catch {}
       alert('Experience updated successfully!');
       return true;
     } catch (error) {

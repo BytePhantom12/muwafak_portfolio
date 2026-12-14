@@ -7,6 +7,7 @@ const { cloudinary, deleteFromCloudinary } = require('../config/cloudinary');
 const crypto = require('crypto');
 const { getCached, setCached, invalidateCache, TTL_MS } = require('../config/portfolioCache');
 const { recordSerialization } = require('../config/requestMetrics');
+const { calculateYearsOfExperience } = require('../utils/experienceDuration');
 
 const EDITABLE_SECTIONS = new Set([
   'profile', 'about', 'skills', 'education', 'experience', 'projects', 'projectCategoryOrder',
@@ -270,6 +271,10 @@ router.put('/', auth, async (req, res) => {
         }
       });
     }
+
+    if (portfolio.about) {
+      portfolio.about.yearsOfExperience = calculateYearsOfExperience(portfolio.experience);
+    }
     
     await portfolio.save();
     invalidateCache();
@@ -349,6 +354,10 @@ router.put('/section/:section', auth, async (req, res) => {
     }
     
     portfolio[section] = updateData;
+    if (section === 'experience') {
+      if (!portfolio.about) portfolio.about = {};
+      portfolio.about.yearsOfExperience = calculateYearsOfExperience(portfolio.experience);
+    }
     await portfolio.save();
     invalidateCache();
     

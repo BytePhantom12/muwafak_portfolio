@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect, useCallback, useMemo, useRef
 import { portfolioAPI } from '../services/api';
 import { groupSkillsByCategory } from '../utils/skillUtils';
 import { normalizeProjectCategory } from '../utils/projectCategory';
+import { calculateYearsOfExperience } from '../utils/experienceDuration';
 
 const EMPTY_PORTFOLIO_DATA = {
   name: '',
@@ -49,6 +50,8 @@ const buildSocialLinks = (dbData) => {
 // Transform database data to match frontend format
 const transformPortfolioData = (dbData) => {
   const source = dbData || {};
+  const experience = Array.isArray(source.experience) ? source.experience : [];
+  const yearsOfExperience = calculateYearsOfExperience(experience);
 
   return {
     // Hero
@@ -76,7 +79,7 @@ const transformPortfolioData = (dbData) => {
       introHeading: source.about?.introHeading || source.profile?.title || '',
       introHeadingHighlight: source.about?.introHeadingHighlight || '',
       introDescription: source.about?.introDescription || source.about?.description || '',
-      yearsOfExperience: source.about?.yearsOfExperience ?? 0,
+      yearsOfExperience,
       projectsDone: source.about?.projectsDone ?? (source.projects?.length || 0),
       location: source.about?.location || source.profile?.location || '',
       role: source.about?.role || source.profile?.title || '',
@@ -134,7 +137,7 @@ const transformPortfolioData = (dbData) => {
     })),
     projectCategoryOrder: Array.isArray(source.projectCategoryOrder) ? source.projectCategoryOrder : [],
 
-    experience: Array.isArray(source.experience) ? source.experience : [],
+    experience,
     education: Array.isArray(source.education) ? source.education : [],
     certifications: Array.isArray(source.certifications) ? source.certifications : [],
   };
