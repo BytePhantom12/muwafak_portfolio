@@ -245,13 +245,17 @@ router.get(['/cv/download', '/cv/download/:downloadName'], async (req, res) => {
 router.put('/', auth, async (req, res) => {
   try {
     let portfolio = await Portfolio.findOne();
-    const oldProfileImageId = portfolio?.profile?.profileImage?.public_id;
-    
-    // A removed profile photo can arrive as "" from older admin builds; the field is an embedded
-    // image object, so store "no image" as null instead of failing the whole save.
-    if (req.body?.profile && typeof req.body.profile === 'object' && !req.body.profile.profileImage
-      && 'profileImage' in req.body.profile) {
-      req.body.profile.profileImage = null;
+    const PROFILE_IMAGE_FIELDS = ['profileImage', 'aboutImage'];
+    const oldImageIds = PROFILE_IMAGE_FIELDS
+      .map((field) => portfolio?.profile?.[field]?.public_id)
+      .filter(Boolean);
+
+    // A removed photo can arrive as "" from older admin builds; these fields are embedded image
+    // objects, so store "no image" as null instead of failing the whole save.
+    if (req.body?.profile && typeof req.body.profile === 'object') {
+      PROFILE_IMAGE_FIELDS.forEach((field) => {
+        if (field in req.body.profile && !req.body.profile[field]) req.body.profile[field] = null;
+      });
     }
 
     if (!portfolio) {
@@ -270,15 +274,18 @@ router.put('/', auth, async (req, res) => {
     await portfolio.save();
     invalidateCache();
 
-    const newProfileImageId = portfolio.profile?.profileImage?.public_id;
-    const oldProfileImageIsShared = oldProfileImageId && portfolio.projects.some(
-      project => project.image?.public_id === oldProfileImageId
-    );
-    if (oldProfileImageId && oldProfileImageId !== newProfileImageId && !oldProfileImageIsShared) {
+    // Delete replaced profile/about images from Cloudinary, unless something still uses them
+    // (the other profile image slot, or a project).
+    const stillUsedIds = new Set([
+      ...PROFILE_IMAGE_FIELDS.map((field) => portfolio.profile?.[field]?.public_id),
+      ...portfolio.projects.map((project) => project.image?.public_id),
+    ].filter(Boolean));
+    for (const oldId of new Set(oldImageIds)) {
+      if (stillUsedIds.has(oldId)) continue;
       try {
-        await deleteFromCloudinary(oldProfileImageId, 'image');
+        await deleteFromCloudinary(oldId, 'image');
       } catch (cloudinaryErr) {
-        console.error(`Old profile image cleanup failed (${oldProfileImageId}):`, cloudinaryErr.message);
+        console.error(`Old profile image cleanup failed (${oldId}):`, cloudinaryErr.message);
       }
     }
     res.json(portfolio);

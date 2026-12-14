@@ -20,8 +20,11 @@ export default function About() {
   const isInView = useInView(ref, { once: true, margin: '-100px' });
   const { portfolioData } = usePortfolioData();
   const { about } = portfolioData;
-  const profileImgRaw = portfolioData.profile?.profileImage;
-  const profileImageRaw = (typeof profileImgRaw === 'object' ? profileImgRaw?.secure_url || profileImgRaw?.url : profileImgRaw) || '/profile.png';
+  // The About rectangle has its own image; without one it reuses the Hero (circle) photo.
+  const imageUrl = (raw) => (typeof raw === 'object' ? raw?.secure_url || raw?.url : raw) || null;
+  const profileImageRaw = imageUrl(portfolioData.profile?.aboutImage)
+    || imageUrl(portfolioData.profile?.profileImage)
+    || '/profile.png';
   const profileImage = cloudinaryUrl(profileImageRaw, { width: IMAGE_SIZES.aboutPortrait, crop: 'fill', gravity: 'north' });
   const profileImageSrcSet = cloudinarySrcSet(profileImageRaw, {
     widths: [320, 360],

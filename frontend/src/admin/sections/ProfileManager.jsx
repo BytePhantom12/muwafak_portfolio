@@ -25,6 +25,7 @@ export default function ProfileManager() {
     typingPhrases: [],
     cvUrl: '',
     profileImage: '',
+    aboutImage: null,
     title: '',
     shortDescription: '',
     location: '',
@@ -37,7 +38,8 @@ export default function ProfileManager() {
 
   const [_uploadedFiles, setUploadedFiles] = useState({
     cv: null,
-    profileImage: null
+    profileImage: null,
+    aboutImage: null
   });
 
   useEffect(() => {
@@ -51,6 +53,7 @@ export default function ProfileManager() {
       typingPhrases: portfolioData.typingPhrases || [],
       cvUrl: portfolioData.cvUrl || portfolioData.profile?.resume || '',
       profileImage: portfolioData.profile?.profileImage || '',
+      aboutImage: portfolioData.profile?.aboutImage || null,
       title: portfolioData.about?.introHeading || '',
       shortDescription: portfolioData.about?.introDescription || '',
       email: portfolioData.contact?.email || portfolioData.profile?.email || '',
@@ -75,7 +78,7 @@ export default function ProfileManager() {
 
   const closeModal = () => {
     setShowModal(false);
-    setUploadedFiles({ cv: null, profileImage: null });
+    setUploadedFiles({ cv: null, profileImage: null, aboutImage: null });
   };
 
   const handleFileUpload = async (fileData, type) => {
@@ -85,9 +88,9 @@ export default function ProfileManager() {
       setUploadedFiles((prev) => ({ ...prev, [type]: null }));
       if (type === 'cv') {
         setFormData((prev) => ({ ...prev, cvUrl: '' }));
-      } else if (type === 'profileImage') {
-        // null, not '': profileImage is an embedded image object and the server rejects a string.
-        setFormData((prev) => ({ ...prev, profileImage: null }));
+      } else {
+        // null, not '': image fields are embedded image objects and the server rejects a string.
+        setFormData((prev) => ({ ...prev, [type]: null }));
       }
       return;
     }
@@ -100,8 +103,8 @@ export default function ProfileManager() {
 
       if (type === 'cv') {
         setFormData((prev) => ({ ...prev, cvUrl: response.data.url }));
-      } else if (type === 'profileImage') {
-        setFormData((prev) => ({ ...prev, profileImage: {
+      } else {
+        setFormData((prev) => ({ ...prev, [type]: {
           secure_url: response.data.secure_url,
           public_id: response.data.public_id,
           width: response.data.width ?? null,
@@ -130,6 +133,7 @@ export default function ProfileManager() {
           bio: formData.heroDescription,
           resume: formData.cvUrl,
           profileImage: formData.profileImage || null,
+          aboutImage: formData.aboutImage || null,
           location: formData.location,
           languages: formData.languages,
           availability: formData.availability,
@@ -283,16 +287,30 @@ export default function ProfileManager() {
         size="lg"
       >
         <div className="space-y-6">
-          {/* Profile Image & CV Upload */}
+          {/* Profile Images & CV Upload */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FileUpload
-              label="Profile Image"
+              label="Hero Image (circle)"
               accept="image/*"
               value={getFileUrl(formData.profileImage) || '/profile.png'}
               onChange={(fileData) => handleFileUpload(fileData, 'profileImage')}
               type="image"
               placeholder="Upload your profile photo"
             />
+
+            <div>
+              <FileUpload
+                label="About Image (rectangle)"
+                accept="image/*"
+                value={getFileUrl(formData.aboutImage)}
+                onChange={(fileData) => handleFileUpload(fileData, 'aboutImage')}
+                type="image"
+                placeholder="Upload a portrait for the About section"
+              />
+              <p className="mt-2 text-xs text-text-muted">
+                Optional. Leave empty to reuse the Hero image. A tall portrait (about 9:10) fits best.
+              </p>
+            </div>
             
             <FileUpload
               label="CV/Resume"

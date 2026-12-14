@@ -64,6 +64,7 @@ const transformPortfolioData = (dbData) => {
       title: source.profile?.title || '',
       profileImage: source.profile?.profileImage || null,
       profileImagePublicId: extractPublicId(source.profile?.profileImage),
+      aboutImage: source.profile?.aboutImage || null,
       email: source.profile?.email || source.contact?.email || '',
       location: source.profile?.location || '',
       languages: source.profile?.languages || '',

@@ -26,7 +26,9 @@ const portfolioSchema = new mongoose.Schema({
     location: String,
     languages: String,
     availability: String,
-    profileImage: { type: cloudinaryImageSchema, default: () => ({}) },
+    profileImage: { type: cloudinaryImageSchema, default: () => ({}) }, // Hero (circle)
+    // About section (rectangle). Unset means the About section reuses profileImage.
+    aboutImage: { type: cloudinaryImageSchema, default: null },
     resume: String
   },
   
