@@ -14,7 +14,8 @@ export const resolveCategoryOrder = (saved) => {
 export const sortProjectsByCategory = (projects, categoryOrder) => {
   const rank = new Map(resolveCategoryOrder(categoryOrder).map((category, index) => [category, index]));
   return [...projects].sort((a, b) => {
-    const byCategory = (rank.get(a.category) ?? rank.size) - (rank.get(b.category) ?? rank.size);
+    const firstRank = (project) => Math.min(...normalizeProjectCategories(project).map(category => rank.get(category) ?? rank.size));
+    const byCategory = firstRank(a) - firstRank(b);
     if (byCategory !== 0) return byCategory;
     return Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured));
   });
@@ -37,8 +38,18 @@ const inferProjectCategory = (technologies = []) => {
   return 'Full Stack';
 };
 
-export const normalizeProjectCategory = (project) => {
-  return PROJECT_CATEGORIES.includes(project?.category)
-    ? project.category
-    : inferProjectCategory(project?.technologies);
+// New records can belong to multiple categories. Older records remain readable without migration.
+export const normalizeProjectCategories = (project) => {
+  const categories = [...new Set((Array.isArray(project?.categories) ? project.categories : [])
+    .filter(category => PROJECT_CATEGORIES.includes(category)))];
+  return categories.length ? categories : [
+    PROJECT_CATEGORIES.includes(project?.category)
+      ? project.category
+      : inferProjectCategory(Array.isArray(project?.technologies) ? project.technologies : [])
+  ];
 };
+
+export const normalizeProjectCategory = (project) => normalizeProjectCategories(project)[0];
+
+export const projectMatchesCategory = (project, category) =>
+  category === 'All' || normalizeProjectCategories(project).includes(category);

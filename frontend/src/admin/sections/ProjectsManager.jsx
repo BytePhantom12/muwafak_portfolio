@@ -3,7 +3,7 @@ import { HiPlus, HiPencil, HiTrash, HiCheck, HiXMark, HiEye, HiChevronUp, HiChev
 import { portfolioAPI, uploadAPI, resolveBackendUrl } from '../../services/api';
 import { cloudinaryUrl, IMAGE_SIZES } from '../../utils/cloudinary';
 import { usePortfolioData } from '../../context/usePortfolioData';
-import { PROJECT_CATEGORIES, resolveCategoryOrder, sortProjectsByCategory } from '../../utils/projectCategory';
+import { PROJECT_CATEGORIES, normalizeProjectCategories, projectMatchesCategory, resolveCategoryOrder, sortProjectsByCategory } from '../../utils/projectCategory';
 import Modal from '../../components/Modal';
 import FileUpload from '../../components/FileUpload';
 
@@ -39,7 +39,7 @@ export default function ProjectsManager() {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    category: '',
+    categories: [],
     image: null,
     tags: [''],
     liveUrl: '',
@@ -94,13 +94,13 @@ export default function ProjectsManager() {
     setEditingProject(project);
 
     if (mode === 'add') {
-      setFormData({ title: '', description: '', category: '', image: null, tags: [''], liveUrl: '', githubUrl: '' });
+      setFormData({ title: '', description: '', categories: [], image: null, tags: [''], liveUrl: '', githubUrl: '' });
       setUploadedImage(null);
     } else if (mode === 'edit' && project) {
       setFormData({
         title: project.title || '',
         description: project.description || '',
-        category: PROJECT_CATEGORIES.includes(project.category) ? project.category : '',
+        categories: normalizeProjectCategories(project),
         image: project.image,
         tags: Array.isArray(project.technologies)
           ? project.technologies
@@ -113,7 +113,7 @@ export default function ProjectsManager() {
       setFormData({
         title: project.title || '',
         description: project.description || '',
-        category: PROJECT_CATEGORIES.includes(project.category) ? project.category : '',
+        categories: normalizeProjectCategories(project),
         image: project.image,
         tags: Array.isArray(project.technologies)
           ? project.technologies
@@ -130,7 +130,7 @@ export default function ProjectsManager() {
     setShowModal(false);
     setModalMode('add');
     setEditingProject(null);
-    setFormData({ title: '', description: '', category: '', image: null, tags: [''], liveUrl: '', githubUrl: '' });
+    setFormData({ title: '', description: '', categories: [], image: null, tags: [''], liveUrl: '', githubUrl: '' });
     setUploadedImage(null);
   };
 
@@ -171,7 +171,8 @@ export default function ProjectsManager() {
       const newProject = {
         title: formData.title,
         description: formData.description,
-        ...(formData.category ? { category: formData.category } : {}),
+        category: formData.categories[0],
+        categories: formData.categories,
         image: formData.image,
         technologies: formData.tags.filter(t => t.trim() !== ''),
         liveUrl: formData.liveUrl,
@@ -199,7 +200,8 @@ export default function ProjectsManager() {
       const projectData = {
         title: formData.title,
         description: formData.description,
-        ...(formData.category ? { category: formData.category } : {}),
+        category: formData.categories[0],
+        categories: formData.categories,
         image: formData.image,
         technologies: formData.tags.filter(t => t.trim() !== ''),
         liveUrl: formData.liveUrl,
@@ -277,7 +279,7 @@ export default function ProjectsManager() {
         <div className="mb-3 flex flex-col gap-2 min-[430px]:flex-row min-[430px]:items-center min-[430px]:justify-between">
           <div>
             <h3 className="text-base font-semibold text-text-primary">Category Order</h3>
-            <p className="text-sm text-text-muted">Projects appear on the site grouped by category, in this order.</p>
+            <p className="text-sm text-text-muted">Each project is listed once, grouped by its earliest category in this order.</p>
           </div>
           {orderDirty && (
             <div className="flex gap-2">
@@ -298,7 +300,7 @@ export default function ProjectsManager() {
               <span className="w-6 text-sm font-semibold text-text-muted">{index + 1}.</span>
               <span className="flex-1 text-sm font-medium text-text-primary">{category}</span>
               <span className="text-xs text-text-muted">
-                {projects.filter((project) => project.category === category).length} projects
+                {projects.filter((project) => projectMatchesCategory(project, category)).length} projects
               </span>
               <button
                 onClick={() => moveCategory(index, -1)}
@@ -367,9 +369,11 @@ export default function ProjectsManager() {
                   </button>
                 </div>
               </div>
-              <span className="mb-2 inline-block text-xs font-semibold px-2 py-1 rounded-lg bg-border-base/40 text-text-secondary">
-                {project.category}
-              </span>
+              <div className="mb-2 flex flex-wrap gap-2">
+                {normalizeProjectCategories(project).map(category => (
+                  <span key={category} className="inline-block text-xs font-semibold px-2 py-1 rounded-lg bg-border-base/40 text-text-secondary">{category}</span>
+                ))}
+              </div>
               <p className="text-sm text-text-muted mb-3 line-clamp-2">{project.description}</p>
               <div className="flex flex-wrap gap-2">
                 {(project.technologies || []).map((tag, idx) => (
@@ -433,21 +437,30 @@ export default function ProjectsManager() {
             />
           </div>
 
-          {/* Category */}
-          <div>
-            <label className="block text-sm font-medium text-text-primary mb-2">Category</label>
-            <select
-              value={formData.category}
-              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="form-input"
-              disabled={modalMode === 'view'}
-            >
-              <option value="">{modalMode === 'view' ? 'Not set' : 'Select category'}</option>
-              {PROJECT_CATEGORIES.map((category) => (
-                <option key={category} value={category}>{category}</option>
+          {/* Categories */}
+          <fieldset>
+            <legend className="block text-sm font-medium text-text-primary mb-2">Categories</legend>
+            <p className="mb-2 text-xs text-text-muted">Choose all applicable categories. Each project appears only once in All.</p>
+            <div className="flex flex-wrap gap-3">
+              {PROJECT_CATEGORIES.map(category => (
+                <label key={category} className="flex items-center gap-2 rounded-lg border border-border-base/30 px-3 py-2 text-sm text-text-primary">
+                  <input
+                    type="checkbox"
+                    checked={formData.categories.includes(category)}
+                    disabled={modalMode === 'view'}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setFormData(prev => ({
+                        ...prev,
+                        categories: checked ? [...prev.categories, category] : prev.categories.filter(value => value !== category),
+                      }));
+                    }}
+                  />
+                  {category}
+                </label>
               ))}
-            </select>
-          </div>
+            </div>
+          </fieldset>
 
           {/* Technologies */}
           <div>
@@ -517,7 +530,7 @@ export default function ProjectsManager() {
               <button
                 onClick={modalMode === 'add' ? handleAdd : handleUpdate}
                 className="btn-primary flex-1"
-                disabled={saving || uploading || !formData.title || !formData.description || (modalMode === 'add' && !formData.category)}
+                disabled={saving || uploading || !formData.title || !formData.description || !formData.categories.length}
               >
                 {saving || uploading ? (
                   <>
