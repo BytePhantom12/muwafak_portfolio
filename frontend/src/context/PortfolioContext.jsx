@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { portfolioAPI } from '../services/api';
 import { groupSkillsByCategory } from '../utils/skillUtils';
-import { normalizeProjectCategory } from '../utils/projectCategory';
+import { normalizeProjectCategory, normalizeProjectCategories } from '../utils/projectCategory';
 import { calculateYearsOfExperience } from '../utils/experienceDuration';
 
 const EMPTY_PORTFOLIO_DATA = {
@@ -117,6 +117,7 @@ const transformPortfolioData = (dbData) => {
       title: project.title,
       description: project.description,
       category: normalizeProjectCategory(project),
+      categories: normalizeProjectCategories(project),
       gradientStart: '#36454F',
       gradientEnd: '#242E35',
       accentColor: project.featured ? '#36454F' : '#64748B',
@@ -172,7 +173,7 @@ const deepMerge = (target, partial) => {
 const SNAPSHOT_KEY = 'portfolio_snapshot';
 // Bump when the transformed shape changes, so a stale snapshot from an older build is discarded
 // rather than rendered against components that no longer understand it.
-const SNAPSHOT_VERSION = 1;
+const SNAPSHOT_VERSION = 2;
 
 const readSnapshot = () => {
   try {
