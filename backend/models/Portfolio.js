@@ -16,6 +16,8 @@ const skillItemSchema = new mongoose.Schema({
   icon: mongoose.Schema.Types.Mixed
 }, { _id: false });
 
+const PROJECT_CATEGORIES = ['Data Analytics', 'Backend', 'Full Stack'];
+
 const portfolioSchema = new mongoose.Schema({
   profile: {
     name: { type: String, required: false },
@@ -74,7 +76,16 @@ const portfolioSchema = new mongoose.Schema({
   projects: [{
     title: { type: String, required: false },
     description: { type: String, required: false },
-    category: { type: String, enum: ['Data Analytics', 'Backend', 'Full Stack'], required: false },
+    // Keep the legacy primary category for old clients and existing documents.
+    category: { type: String, enum: PROJECT_CATEGORIES, required: false },
+    categories: {
+      type: [{ type: String, enum: PROJECT_CATEGORIES }],
+      default: undefined,
+      validate: {
+        validator: (values) => values == null || (values.length > 0 && values.length === new Set(values).size),
+        message: 'Select at least one unique project category'
+      }
+    },
     image: { type: cloudinaryImageSchema, default: () => ({}) },
     technologies: [String],
     features: [String],
