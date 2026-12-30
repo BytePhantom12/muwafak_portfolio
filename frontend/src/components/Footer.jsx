@@ -7,6 +7,7 @@ const iconMap = { FaGithub, FaLinkedinIn, FaFacebookF, FaInstagram, FaWhatsapp }
 const navLinks = [
   { label: 'Home', to: 'home' },
   { label: 'Projects', to: 'projects' },
+  { label: 'Research', to: 'research' },
   { label: 'About', to: 'about' },
   { label: 'Skills', to: 'skills' },
   { label: 'Experience', to: 'journey' },

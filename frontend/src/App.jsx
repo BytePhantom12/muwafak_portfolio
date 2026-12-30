@@ -7,6 +7,7 @@ import About from './components/About';
 import Skills from './components/Skills';
 import Journey from './components/Journey';
 import Projects from './components/Projects';
+import Research from './components/Research';
 import Certifications from './components/Certifications';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
@@ -35,6 +36,8 @@ function Portfolio() {
         <Hero />
         <SectionDivider />
         <Projects />
+        <SectionDivider />
+        <Research />
         <SectionDivider />
         <About />
         <SectionDivider />
