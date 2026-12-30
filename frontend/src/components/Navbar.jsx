@@ -10,6 +10,7 @@ import { getDownloadUrl } from '../services/api';
 const navLinks = [
   { label: 'Home', to: 'home' },
   { label: 'Projects', to: 'projects' },
+  { label: 'Research', to: 'research' },
   { label: 'About', to: 'about' },
   { label: 'Skills', to: 'skills' },
   { label: 'Experience', to: 'journey' },
@@ -76,7 +77,7 @@ export default function Navbar() {
             </m.div>
 
             {/* Desktop Nav */}
-            <div className="hidden lg:flex items-center gap-8">
+            <div className="hidden lg:flex items-center gap-4 xl:gap-8">
               {navLinks.map((link, i) => (
                 <m.div
                   key={link.to}
