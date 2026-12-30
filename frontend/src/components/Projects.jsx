@@ -3,7 +3,7 @@ import { useMemo, useRef, useState, useEffect } from 'react';
 import { FaGithub } from 'react-icons/fa';
 import { HiArrowTopRightOnSquare, HiChartBarSquare, HiServerStack, HiSquares2X2 } from 'react-icons/hi2';
 import { usePortfolioData } from '../context/usePortfolioData';
-import { resolveCategoryOrder, sortProjectsByCategory } from '../utils/projectCategory';
+import { normalizeProjectCategories, projectMatchesCategory, resolveCategoryOrder, sortProjectsByCategory } from '../utils/projectCategory';
 import { resolveBackendUrl } from '../services/api';
 import { cloudinaryUrl, cloudinarySrcSet, IMAGE_SIZES } from '../utils/cloudinary';
 
@@ -272,7 +272,9 @@ function ProjectModal({ project, onClose }) {
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4 sm:px-7">
           <div className="min-w-0 pr-4">
-            <ProjectCategoryBadge category={project.category} />
+            <div className="flex flex-wrap gap-x-2">
+              {normalizeProjectCategories(project).map(category => <ProjectCategoryBadge key={category} category={category} />)}
+            </div>
             <h2 id="project-modal-title" className="text-xl font-bold leading-tight text-[#0F172A] sm:text-2xl">
               {project.title}
             </h2>
@@ -361,7 +363,9 @@ function ProjectCard({ project, index, onReadMore }) {
 
       {/* Content */}
       <div className="flex flex-1 flex-col p-4">
-        <ProjectCategoryBadge category={project.category} />
+        <div className="flex flex-wrap gap-x-2">
+              {normalizeProjectCategories(project).map(category => <ProjectCategoryBadge key={category} category={category} />)}
+            </div>
         <ProjectTitle title={project.title} accentColor={project.accentColor} />
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#64748B]">
           {project.description}
@@ -434,7 +438,7 @@ export default function Projects() {
   const visibleProjects = useMemo(
     () => (activeFilter === 'All'
       ? sortedProjects
-      : sortedProjects.filter((project) => project.category === activeFilter)),
+      : sortedProjects.filter((project) => projectMatchesCategory(project, activeFilter))),
     [sortedProjects, activeFilter]
   );
 
