@@ -4,6 +4,7 @@ import { FaGithub } from 'react-icons/fa';
 import { HiArrowTopRightOnSquare, HiChartBarSquare, HiServerStack, HiSquares2X2 } from 'react-icons/hi2';
 import { usePortfolioData } from '../context/usePortfolioData';
 import { normalizeProjectCategories, projectMatchesCategory, resolveCategoryOrder, sortProjectsByCategory } from '../utils/projectCategory';
+import { visibleCaseStudyFields, normalizeEvidenceUrl } from '../utils/projectCaseStudy';
 import { resolveBackendUrl } from '../services/api';
 import { cloudinaryUrl, cloudinarySrcSet, IMAGE_SIZES } from '../utils/cloudinary';
 
@@ -239,6 +240,8 @@ function ProjectMedia({ project, hovered = false, modal = false }) {
 
 function ProjectModal({ project, onClose }) {
   const closeButtonRef = useRef(null);
+  const caseStudyFields = visibleCaseStudyFields(project.caseStudy);
+  const evidenceUrl = normalizeEvidenceUrl(project.caseStudy?.evidenceUrl);
   const allTags = useMemo(
     () => (project.tags ? project.tags.split(',').map((tag) => tag.trim()).filter(Boolean) : []),
     [project.tags]
@@ -301,6 +304,26 @@ function ProjectModal({ project, onClose }) {
           </div>
 
           <p className="whitespace-pre-line text-sm leading-7 text-[#475569]">{project.description}</p>
+
+          {(caseStudyFields.length > 0 || evidenceUrl) && (
+            <section className="mt-7 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5" aria-label="Project case study">
+              <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-[#0F172A]">Case Study</h3>
+              <div className="grid gap-5">
+                {caseStudyFields.map(({ key, label, value }) => (
+                  <div key={key} className="min-w-0">
+                    <h4 className="mb-1 text-sm font-semibold text-[#0F172A]">{label}</h4>
+                    <p className="whitespace-pre-line break-words text-sm leading-7 text-[#475569]">{value}</p>
+                  </div>
+                ))}
+              </div>
+              {evidenceUrl && (
+                <a href={evidenceUrl} target="_blank" rel="noopener noreferrer" className="btn-outline mt-4 inline-flex px-3 py-2 text-sm">
+                  <HiArrowTopRightOnSquare className="h-4 w-4" />
+                  View screenshots / walkthrough
+                </a>
+              )}
+            </section>
+          )}
 
           {project.features?.length > 0 && (
             <div className="mt-7">
