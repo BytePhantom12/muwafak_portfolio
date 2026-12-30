@@ -9,11 +9,23 @@ export const resolveCategoryOrder = (saved) => {
   return [...valid, ...PROJECT_CATEGORIES.filter((category) => !valid.includes(category))];
 };
 
-// Groups projects by category in the given order. Within a category, featured projects come
+// Explicitly prioritized featured projects lead; all others retain category ordering.
+// Within a category, featured projects come
 // first, then the rest keep their saved order (Array.prototype.sort is stable).
+export const featuredPriority = (project) =>
+  project?.isFeatured && Number.isSafeInteger(project.featuredPriority) && project.featuredPriority > 0
+    ? project.featuredPriority : null;
+
 export const sortProjectsByCategory = (projects, categoryOrder) => {
   const rank = new Map(resolveCategoryOrder(categoryOrder).map((category, index) => [category, index]));
   return [...projects].sort((a, b) => {
+    const priorityA = featuredPriority(a);
+    const priorityB = featuredPriority(b);
+    if (priorityA !== priorityB) {
+      if (priorityA === null) return 1;
+      if (priorityB === null) return -1;
+      return priorityA - priorityB;
+    }
     const firstRank = (project) => Math.min(...normalizeProjectCategories(project).map(category => rank.get(category) ?? rank.size));
     const byCategory = firstRank(a) - firstRank(b);
     if (byCategory !== 0) return byCategory;

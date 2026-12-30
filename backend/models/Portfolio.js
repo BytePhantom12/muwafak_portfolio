@@ -91,7 +91,33 @@ const portfolioSchema = new mongoose.Schema({
     features: [String],
     liveUrl: String,
     githubUrl: String,
-    featured: { type: Boolean, default: false }
+    featured: { type: Boolean, default: false },
+    // Optional global ordering for highlighted projects; legacy featured behavior is unchanged.
+    featuredPriority: {
+      type: Number,
+      min: 1,
+      validate: {
+        validator: (value) => value == null || Number.isSafeInteger(value),
+        message: 'Featured priority must be a positive whole number'
+      }
+    },
+    caseStudy: {
+      problem: { type: String, trim: true },
+      approach: { type: String, trim: true },
+      results: { type: String, trim: true },
+      individualContribution: { type: String, trim: true },
+      evidenceUrl: {
+        type: String, trim: true,
+        validate: {
+          validator: (value) => {
+            if (!value) return true;
+            try { return ['https:', 'http:'].includes(new URL(value).protocol); }
+            catch { return false; }
+          },
+          message: 'Evidence URL must be an HTTP or HTTPS link'
+        }
+      }
+    }
   }],
 
   // Order in which project categories are listed on the public site (set in Admin → Projects).

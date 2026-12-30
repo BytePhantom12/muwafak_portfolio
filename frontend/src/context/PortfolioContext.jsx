@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect, useCallback, useMemo, useRef
 import { portfolioAPI } from '../services/api';
 import { groupSkillsByCategory } from '../utils/skillUtils';
 import { normalizeProjectCategory, normalizeProjectCategories } from '../utils/projectCategory';
+import { normalizeCaseStudy } from '../utils/projectCaseStudy';
 import { calculateYearsOfExperience } from '../utils/experienceDuration';
 
 const EMPTY_PORTFOLIO_DATA = {
@@ -135,6 +136,8 @@ const transformPortfolioData = (dbData) => {
       imagePublicId: extractPublicId(project.image),
       emoji: '🚀',
       isFeatured: project.featured || false,
+      featuredPriority: project.featuredPriority ?? null,
+      caseStudy: normalizeCaseStudy(project.caseStudy),
     })),
     projectCategoryOrder: Array.isArray(source.projectCategoryOrder) ? source.projectCategoryOrder : [],
 
@@ -173,7 +176,7 @@ const deepMerge = (target, partial) => {
 const SNAPSHOT_KEY = 'portfolio_snapshot';
 // Bump when the transformed shape changes, so a stale snapshot from an older build is discarded
 // rather than rendered against components that no longer understand it.
-const SNAPSHOT_VERSION = 2;
+const SNAPSHOT_VERSION = 3;
 
 const readSnapshot = () => {
   try {

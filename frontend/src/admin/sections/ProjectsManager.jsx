@@ -4,6 +4,7 @@ import { portfolioAPI, uploadAPI, resolveBackendUrl } from '../../services/api';
 import { cloudinaryUrl, IMAGE_SIZES } from '../../utils/cloudinary';
 import { usePortfolioData } from '../../context/usePortfolioData';
 import { PROJECT_CATEGORIES, normalizeProjectCategories, projectMatchesCategory, resolveCategoryOrder, sortProjectsByCategory } from '../../utils/projectCategory';
+import { CASE_STUDY_FIELDS, normalizeCaseStudy, normalizeEvidenceUrl } from '../../utils/projectCaseStudy';
 import Modal from '../../components/Modal';
 import FileUpload from '../../components/FileUpload';
 
@@ -44,6 +45,9 @@ export default function ProjectsManager() {
     tags: [''],
     liveUrl: '',
     githubUrl: '',
+    featured: false,
+    featuredPriority: '',
+    caseStudy: normalizeCaseStudy(),
   });
 
   const [_uploadedImage, setUploadedImage] = useState(null);
@@ -94,7 +98,7 @@ export default function ProjectsManager() {
     setEditingProject(project);
 
     if (mode === 'add') {
-      setFormData({ title: '', description: '', categories: [], image: null, tags: [''], liveUrl: '', githubUrl: '' });
+      setFormData({ title: '', description: '', categories: [], image: null, tags: [''], liveUrl: '', githubUrl: '', featured: false, featuredPriority: '', caseStudy: normalizeCaseStudy() });
       setUploadedImage(null);
     } else if (mode === 'edit' && project) {
       setFormData({
@@ -107,6 +111,9 @@ export default function ProjectsManager() {
           : (project.tags ? project.tags.split(',').map((tag) => tag.trim()) : ['']),
         liveUrl: project.liveUrl,
         githubUrl: project.githubUrl,
+        featured: project.isFeatured ?? project.featured ?? false,
+        featuredPriority: project.featuredPriority ?? '',
+        caseStudy: normalizeCaseStudy(project.caseStudy),
       });
       setUploadedImage(null);
     } else if (mode === 'view' && project) {
@@ -120,6 +127,9 @@ export default function ProjectsManager() {
           : (project.tags ? project.tags.split(',').map((tag) => tag.trim()) : ['']),
         liveUrl: project.liveUrl,
         githubUrl: project.githubUrl,
+        featured: project.isFeatured ?? project.featured ?? false,
+        featuredPriority: project.featuredPriority ?? '',
+        caseStudy: normalizeCaseStudy(project.caseStudy),
       });
     }
 
@@ -130,7 +140,7 @@ export default function ProjectsManager() {
     setShowModal(false);
     setModalMode('add');
     setEditingProject(null);
-    setFormData({ title: '', description: '', categories: [], image: null, tags: [''], liveUrl: '', githubUrl: '' });
+    setFormData({ title: '', description: '', categories: [], image: null, tags: [''], liveUrl: '', githubUrl: '', featured: false, featuredPriority: '', caseStudy: normalizeCaseStudy() });
     setUploadedImage(null);
   };
 
@@ -177,7 +187,9 @@ export default function ProjectsManager() {
         technologies: formData.tags.filter(t => t.trim() !== ''),
         liveUrl: formData.liveUrl,
         githubUrl: formData.githubUrl,
-        featured: false,
+        featured: formData.featured,
+        featuredPriority: formData.featured && formData.featuredPriority !== '' ? Number(formData.featuredPriority) : null,
+        caseStudy: normalizeCaseStudy(formData.caseStudy),
       };
       
       await portfolioAPI.createProject(newProject);
@@ -206,7 +218,9 @@ export default function ProjectsManager() {
         technologies: formData.tags.filter(t => t.trim() !== ''),
         liveUrl: formData.liveUrl,
         githubUrl: formData.githubUrl,
-        featured: editingProject.isFeatured ?? editingProject.featured ?? false,
+        featured: formData.featured,
+        featuredPriority: formData.featured && formData.featuredPriority !== '' ? Number(formData.featuredPriority) : null,
+        caseStudy: normalizeCaseStudy(formData.caseStudy),
       };
 
       await portfolioAPI.updateProject(editingProject._id, projectData);
@@ -237,6 +251,12 @@ export default function ProjectsManager() {
       }
     }
   };
+
+  const invalidPriority = formData.featured && formData.featuredPriority !== '' &&
+    !(Number.isSafeInteger(Number(formData.featuredPriority)) && Number(formData.featuredPriority) > 0);
+
+  const invalidEvidenceUrl = Boolean(formData.caseStudy.evidenceUrl.trim()) &&
+    !normalizeEvidenceUrl(formData.caseStudy.evidenceUrl);
 
   const addTag = () => {
     setFormData({ ...formData, tags: [...formData.tags, ''] });
@@ -279,7 +299,7 @@ export default function ProjectsManager() {
         <div className="mb-3 flex flex-col gap-2 min-[430px]:flex-row min-[430px]:items-center min-[430px]:justify-between">
           <div>
             <h3 className="text-base font-semibold text-text-primary">Category Order</h3>
-            <p className="text-sm text-text-muted">Each project is listed once, grouped by its earliest category in this order.</p>
+            <p className="text-sm text-text-muted">Prioritized featured projects come first. All others are listed once, grouped by their earliest category in this order.</p>
           </div>
           {orderDirty && (
             <div className="flex gap-2">
@@ -462,6 +482,59 @@ export default function ProjectsManager() {
             </div>
           </fieldset>
 
+          {/* Optional case study */}
+          <fieldset className="space-y-4 rounded-xl border border-border-base/40 p-4">
+            <legend className="px-2 text-sm font-medium text-text-primary">Case Study (optional)</legend>
+            <p className="text-xs text-text-muted">These details appear under Read More only. Leave any section blank to hide it.</p>
+            {CASE_STUDY_FIELDS.map(({ key, label, placeholder }) => (
+              <label key={key} className="block">
+                <span className="mb-2 block text-sm font-medium text-text-primary">{label}</span>
+                <textarea
+                  value={formData.caseStudy[key]}
+                  onChange={(e) => setFormData(prev => ({ ...prev, caseStudy: { ...prev.caseStudy, [key]: e.target.value } }))}
+                  rows={3}
+                  className="form-input resize-y"
+                  placeholder={placeholder}
+                  disabled={modalMode === 'view'}
+                />
+              </label>
+            ))}
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-text-primary">Screenshots / walkthrough URL</span>
+              <input type="url" value={formData.caseStudy.evidenceUrl}
+                onChange={(e) => setFormData(prev => ({ ...prev, caseStudy: { ...prev.caseStudy, evidenceUrl: e.target.value } }))}
+                className="form-input" placeholder="https://..." disabled={modalMode === 'view'} aria-invalid={invalidEvidenceUrl}
+              />
+              {invalidEvidenceUrl && <span className="mt-1 block text-xs text-red-600">Enter a valid HTTP or HTTPS link.</span>}
+            </label>
+          </fieldset>
+
+          <fieldset className="space-y-3 rounded-xl border border-border-base/40 p-4">
+            <legend className="px-2 text-sm font-medium text-text-primary">Project visibility</legend>
+            <label className="flex items-center gap-2 text-sm text-text-primary">
+              <input type="checkbox" checked={formData.featured} disabled={modalMode === 'view'}
+                onChange={(e) => {
+                  const featured = e.target.checked;
+                  setFormData(prev => ({ ...prev, featured, featuredPriority: featured ? prev.featuredPriority : '' }));
+                }}
+              />
+              Featured project
+            </label>
+            {formData.featured && (
+              <label className="block">
+                <span className="block mb-2 text-sm font-medium text-text-primary">Featured priority (optional)</span>
+                <input type="number" min="1" step="1" value={formData.featuredPriority}
+                  onChange={(e) => setFormData(prev => ({ ...prev, featuredPriority: e.target.value }))}
+                  className="form-input" placeholder="e.g., 1" disabled={modalMode === 'view'} aria-invalid={invalidPriority}
+                />
+                <span className="mt-1 block text-xs text-text-muted">
+                  Lower numbers appear first, before category grouping. Blank keeps the regular order.
+                </span>
+                {invalidPriority && <span className="mt-1 block text-xs text-red-600">Enter a positive whole number.</span>}
+              </label>
+            )}
+          </fieldset>
+
           {/* Technologies */}
           <div>
             <label className="block text-sm font-medium text-text-primary mb-2">Technologies</label>
@@ -530,7 +603,7 @@ export default function ProjectsManager() {
               <button
                 onClick={modalMode === 'add' ? handleAdd : handleUpdate}
                 className="btn-primary flex-1"
-                disabled={saving || uploading || !formData.title || !formData.description || !formData.categories.length}
+                disabled={saving || uploading || !formData.title || !formData.description || !formData.categories.length || invalidPriority || invalidEvidenceUrl}
               >
                 {saving || uploading ? (
                   <>
